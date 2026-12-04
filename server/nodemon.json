@@ -1,5 +1,0 @@
-{
-  "watch": ["src", ".env"],
-  "ext": "js,json",
-  "ignore": [".local-mongo-data/*", "tests/*", "node_modules/*"]
-}

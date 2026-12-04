@@ -1,17 +1,15 @@
 {
-  "name": "server",
+  "name": "ai-mock-interview-server",
   "version": "1.0.0",
-  "description": "AI Assistant Backend",
+  "private": true,
+  "description": "AI Mock Interview and Career Intelligence Platform Backend",
   "main": "src/index.js",
+  "type": "commonjs",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "nodemon src/index.js",
+    "dev": "node --watch src/index.js",
     "test": "node --test tests/*.test.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "cors": "^2.8.6",
@@ -22,12 +20,12 @@
     "mammoth": "^1.13.0",
     "mongoose": "^8.24.9",
     "multer": "^2.5.0",
+    "nodemailer": "^10.6.2",
     "pdf-parse": "^1.1.1",
     "pdf-parser": "^1.0.0",
     "pdfjs-dist": "^5.0.0"
   },
   "devDependencies": {
-    "mongodb-memory-server": "^11.3.0",
-    "nodemon": "^3.1.14"
+    "mongodb-memory-server": "^11.3.0"
   }
 }
