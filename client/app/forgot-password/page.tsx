@@ -32,6 +32,7 @@ export default function ForgotPasswordPage() {
       }>("/api/auth/forgot-password", {
         method: "POST",
         body: { email: email.trim() },
+        timeoutMs: 90_000,
         skipAuth: true,
       });
       setMessage(res.message);
