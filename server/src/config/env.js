@@ -97,6 +97,8 @@ function getConfig() {
     groqModel: (process.env.GROQ_MODEL || "openai/gpt-oss-20b").trim(),
     openrouterApiKey: (process.env.OPENROUTER_API_KEY || "").trim(),
     openrouterModel: (process.env.OPENROUTER_MODEL || "liquid/lfm-3-1.7b:free").trim(),
+    resendApiKey: (process.env.RESEND_API_KEY || "").trim(),
+    resendFromEmail: (process.env.RESEND_FROM_EMAIL || "").trim(),
     smtpHost: (process.env.SMTP_HOST || "").trim(),
     smtpPort: Number.isFinite(smtpPort) && smtpPort > 0 ? smtpPort : 587,
     smtpUser: (process.env.SMTP_USER || "").trim(),
@@ -154,17 +156,15 @@ function validateConfig(options = {}) {
     );
   }
 
-  const hasSmtp =
-    Boolean(config.smtpHost) &&
-    Boolean(config.smtpUser) &&
-    Boolean(config.smtpPassword) &&
-    !isPlaceholderValue(config.smtpHost) &&
-    !isPlaceholderValue(config.smtpUser) &&
-    !isPlaceholderValue(config.smtpPassword);
+  const hasResend =
+    Boolean(config.resendApiKey) &&
+    Boolean(config.resendFromEmail) &&
+    !isPlaceholderValue(config.resendApiKey) &&
+    !isPlaceholderValue(config.resendFromEmail);
 
-  if (!hasSmtp) {
+  if (!hasResend) {
     warnings.push(
-      "SMTP email is not configured (SMTP_HOST, SMTP_USER, SMTP_PASSWORD). Live password-reset email delivery requires valid SMTP credentials."
+      "Resend email is not configured (RESEND_API_KEY, RESEND_FROM_EMAIL). Live password-reset email delivery requires valid Resend credentials."
     );
   }
 
@@ -179,7 +179,7 @@ function validateConfig(options = {}) {
       openrouter: hasOpenRouter,
       primary: config.aiPrimaryProvider,
     },
-    smtpConfigured: hasSmtp,
+    resendConfigured: hasResend,
   };
 }
 

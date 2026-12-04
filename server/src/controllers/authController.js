@@ -323,7 +323,7 @@ const forgotPassword = async (req, res) => {
         ? {
             devResetToken,
             notice:
-              "Development preview token returned because SMTP email delivery is not configured.",
+              "Development preview token returned because Resend email delivery is not configured.",
           }
         : {}),
     });
