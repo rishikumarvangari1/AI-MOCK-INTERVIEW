@@ -11,9 +11,9 @@ function isResendConfigured(config = getConfig()) {
   );
 }
 
-function buildResetPasswordUrl(rawToken) {
+function buildResetPasswordUrl(rawToken, email) {
   const { frontendUrl } = getConfig();
-  return `${frontendUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
+  return `${frontendUrl}/reset-password?token=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(email || "")}`;
 }
 
 async function sendPasswordResetEmail({ to, name, resetToken }) {
@@ -24,7 +24,7 @@ async function sendPasswordResetEmail({ to, name, resetToken }) {
   }
 
   const resend = new Resend(config.resendApiKey);
-  const resetUrl = buildResetPasswordUrl(resetToken);
+  const resetUrl = buildResetPasswordUrl(resetToken, to);
   const safeName =
     typeof name === "string" && name.trim() ? name.trim() : "there";
   const htmlName = safeName.replace(/[<>&"]/g, "");

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import React, { Suspense, useState } from "react";
 import Link from "next/link";
@@ -8,7 +8,8 @@ import "../login/page.css";
 
 function ResetPasswordInner() {
   const params = useSearchParams();
-  const [token, setToken] = useState(params.get("token") || "");
+  const [token] = useState(params.get("token") || "");
+  const [email] = useState(params.get("email") || "");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -18,17 +19,25 @@ function ResetPasswordInner() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (loading) return;
+
     setError("");
     setSuccess("");
 
     if (!token.trim()) {
-      setError("Reset token is required.");
+      setError("Reset token is missing. Please request a new reset link.");
       return;
     }
+
+    if (!email.trim()) {
+      setError("Account email is missing. Please request a new reset link.");
+      return;
+    }
+
     if (password.length < 6) {
       setError("New password must be at least 6 characters.");
       return;
     }
+
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
@@ -36,6 +45,7 @@ function ResetPasswordInner() {
 
     try {
       setLoading(true);
+
       const res = await apiRequest<{ message: string }>(
         "/api/auth/reset-password",
         {
@@ -44,6 +54,7 @@ function ResetPasswordInner() {
           skipAuth: true,
         }
       );
+
       setSuccess(res.message);
       setPassword("");
       setConfirmPassword("");
@@ -65,18 +76,19 @@ function ResetPasswordInner() {
 
         <div className="login-heading">
           <h1 id="reset-heading">Choose New Password</h1>
-          <p>Paste your reset token and set a strong new password</p>
+          <p>Set a new password for your AI Mock Interview account.</p>
         </div>
 
         <form onSubmit={handleSubmit}>
           <div className="login-form-group">
-            <label htmlFor="reset-token">Reset Token</label>
+            <label htmlFor="reset-username">Account Email / Username</label>
             <input
-              id="reset-token"
-              type="text"
-              value={token}
-              onChange={(e) => setToken(e.target.value)}
-              placeholder="Paste reset token"
+              id="reset-username"
+              name="username"
+              type="email"
+              value={email}
+              autoComplete="username"
+              readOnly
               disabled={loading}
               required
             />
@@ -86,10 +98,12 @@ function ResetPasswordInner() {
             <label htmlFor="reset-password">New Password</label>
             <input
               id="reset-password"
+              name="new-password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 6 characters"
+              autoComplete="new-password"
               disabled={loading}
               required
             />
@@ -99,10 +113,12 @@ function ResetPasswordInner() {
             <label htmlFor="reset-confirm">Confirm New Password</label>
             <input
               id="reset-confirm"
+              name="confirm-password"
               type="password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter new password"
+              autoComplete="new-password"
               disabled={loading}
               required
             />
