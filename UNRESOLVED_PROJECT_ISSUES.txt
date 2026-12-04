@@ -1,0 +1,33 @@
+================================================================================
+UNRESOLVED PROJECT ISSUES
+================================================================================
+
+No blocking code, test, or local configuration errors remain.
+However, the following operational/deployment items remain unverified or require
+manual attention:
+
+1. MongoDB Atlas URI Defaults to "test" Database
+   - Cause: Your `MONGO_URI` in `server/.env` does not specify a database name
+     in the URI path (before the `?` query string), so Mongoose connects to
+     Atlas's default `test` database.
+   - Manual Fix: If you want a dedicated database (recommended), update `MONGO_URI`
+     in `server/.env` (and in Render) to include `/ai_interview` before `?`:
+     Example: `mongodb+srv://<user>:<pass>@<cluster>.mongodb.net/ai_interview?retryWrites=true&w=majority`
+
+2. Production Hosting Environments (Vercel & Render) Not Live-Verified
+   - Cause: Vercel and Render are external hosting platforms and cannot be
+     verified from this local workspace.
+   - Manual Fix:
+     a) In Render (Root Directory: `server`): Set `NODE_ENV=production`, `MONGO_URI`,
+        `JWT_SECRET`, `CORS_ORIGIN=https://<your-vercel-domain>`, `CLIENT_URL`,
+        `FRONTEND_URL`, AI keys, and Gmail SMTP variables.
+     b) In Vercel (Root Directory: `client`): Set `NEXT_PUBLIC_API_URL=https://<your-render-domain>`
+        and `NEXT_PUBLIC_SITE_URL=https://<your-vercel-domain>`.
+
+3. Live End-to-End Gmail Email Delivery Not Executed
+   - Cause: Only `transporter.verify()` (TLS + Gmail App Password auth handshake)
+     and mocked/dev tests were run; no real email was sent without explicit
+     authorization.
+   - Manual Fix: Trigger one forgot-password request in the app with your own
+     email address to confirm inbox delivery.
+================================================================================
