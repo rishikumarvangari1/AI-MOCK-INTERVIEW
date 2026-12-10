@@ -100,7 +100,7 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-gray-50 text-gray-900">
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-indigo-950 to-slate-900 px-6 py-20 text-white sm:py-24">
+      <section className="relative overflow-hidden bg-gradient-to-br from-indigo-50 via-white to-cyan-50 px-6 py-20 text-gray-900 dark:from-slate-950 dark:via-indigo-950 dark:to-slate-900 dark:text-white sm:py-24">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full bg-indigo-500/20 blur-3xl"
@@ -112,15 +112,15 @@ export default function HomePage() {
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-500/15 px-4 py-1.5 text-xs font-semibold text-indigo-200">
+            <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-100/70 px-4 py-1.5 text-xs font-semibold text-indigo-800 dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-200">
               ✨ AI-Powered Career Intelligence & Interview Platform
             </span>
 
-            <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
+            <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-white sm:text-5xl">
               Master Your Interviews with AI Intelligence
             </h1>
 
-            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-300">
+            <p className="mt-5 max-w-2xl text-base leading-7 text-gray-600 dark:text-slate-300">
               Practice real-world interviews, receive intelligent feedback,
               identify your skill gaps, and discover the career path that
               matches your abilities.
@@ -136,14 +136,14 @@ export default function HomePage() {
 
               <a
                 href="#domains"
-                className="rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
+                className="rounded-full border border-gray-300 bg-white/80 px-6 py-3.5 text-xs font-bold text-gray-800 backdrop-blur-sm transition hover:bg-white dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
               >
                 Explore Domains ({DOMAINS.length})
               </a>
 
               <Link
                 href={resumeHref}
-                className="rounded-full border border-white/25 bg-white/10 px-6 py-3.5 text-xs font-bold text-white backdrop-blur-sm transition hover:bg-white/20"
+                className="rounded-full border border-gray-300 bg-white/80 px-6 py-3.5 text-xs font-bold text-gray-800 backdrop-blur-sm transition hover:bg-white dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
               >
                 📄 Analyze My Resume
               </Link>
@@ -151,7 +151,7 @@ export default function HomePage() {
               {isLoggedIn && (
                 <Link
                   href="/dashboard"
-                  className="rounded-full border border-cyan-400/30 px-6 py-3.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/10"
+                  className="rounded-full border border-cyan-300 px-6 py-3.5 text-xs font-semibold text-cyan-800 hover:bg-cyan-100 dark:border-cyan-400/30 dark:text-cyan-200 dark:hover:bg-cyan-500/10"
                 >
                   Open Dashboard
                 </Link>
@@ -159,15 +159,15 @@ export default function HomePage() {
             </div>
 
             {/* Genuine Platform Capabilities (no fabricated user metrics) */}
-            <div className="mt-10 grid grid-cols-2 gap-4 border-t border-white/10 pt-8 sm:grid-cols-4">
+            <div className="mt-10 grid grid-cols-2 gap-4 border-t border-gray-200 pt-8 dark:border-white/10 sm:grid-cols-4">
               <a
                 href="#domains"
                 className="rounded-xl p-2 transition hover:bg-white/5"
               >
-                <p className="text-2xl font-extrabold text-white">
+                <p className="text-2xl font-extrabold text-gray-900 dark:text-white">
                   {DOMAINS.length}
                 </p>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-gray-600 dark:text-slate-400">
                   Career Domains →
                 </p>
               </a>
@@ -175,8 +175,8 @@ export default function HomePage() {
                 href={interviewHref}
                 className="rounded-xl p-2 transition hover:bg-white/5"
               >
-                <p className="text-2xl font-extrabold text-cyan-300">10 Qs</p>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="text-2xl font-extrabold text-cyan-700 dark:text-cyan-300">10 Qs</p>
+                <p className="mt-0.5 text-xs text-gray-600 dark:text-slate-400">
                   Live Rubric Loop →
                 </p>
               </Link>
@@ -184,8 +184,8 @@ export default function HomePage() {
                 href={isLoggedIn ? "/dashboard/analytics" : "/register"}
                 className="rounded-xl p-2 transition hover:bg-white/5"
               >
-                <p className="text-2xl font-extrabold text-purple-300">70%</p>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="text-2xl font-extrabold text-purple-700 dark:text-purple-300">70%</p>
+                <p className="mt-0.5 text-xs text-gray-600 dark:text-slate-400">
                   Readiness Benchmark →
                 </p>
               </Link>
@@ -193,10 +193,10 @@ export default function HomePage() {
                 href={isLoggedIn ? "/dashboard/roadmap" : "/register"}
                 className="rounded-xl p-2 transition hover:bg-white/5"
               >
-                <p className="text-2xl font-extrabold text-emerald-300">
+                <p className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">
                   7–90d
                 </p>
-                <p className="mt-0.5 text-xs text-slate-400">
+                <p className="mt-0.5 text-xs text-gray-600 dark:text-slate-400">
                   Adaptive Roadmaps →
                 </p>
               </Link>
@@ -205,17 +205,17 @@ export default function HomePage() {
 
           {/* Interactive Preview Card */}
           <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-white/15 bg-white/5 p-6 shadow-2xl backdrop-blur-md">
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+            <div className="rounded-3xl border border-gray-200 bg-white/80 p-6 shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-white/5 dark:shadow-2xl">
+              <div className="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-white/10">
                 <div>
-                  <p className="text-xs font-bold text-white">
+                  <p                   className="text-xs font-bold text-gray-900 dark:text-white">
                     Platform Assessment Capabilities
                   </p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-gray-600 dark:text-slate-400">
                     Click any step to open
                   </p>
                 </div>
-                <span className="rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-bold text-emerald-300">
+                <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
                   Live AI Engine
                 </span>
               </div>
@@ -223,12 +223,12 @@ export default function HomePage() {
               <div className="mt-4 space-y-3 text-xs">
                 <Link
                   href={resumeHref}
-                  className="block rounded-xl border border-white/10 bg-slate-900/60 p-3.5 transition hover:border-indigo-400/50 hover:bg-slate-900/80"
+                  className="block rounded-xl border border-gray-200 bg-white/70 p-3.5 transition hover:border-indigo-400 hover:bg-white dark:border-white/10 dark:bg-slate-900/60 dark:hover:border-indigo-400/50 dark:hover:bg-slate-900/80"
                 >
-                  <p className="font-bold text-indigo-300">
+                  <p className="font-bold text-indigo-700 dark:text-indigo-300">
                     1. Resume Intelligence &amp; Domain Match →
                   </p>
-                  <p className="mt-1 text-slate-300">
+                  <p className="mt-1 text-gray-600 dark:text-slate-300">
                     Extracts skills, computes ATS estimate &amp; matches top career
                     domains with missing-skill insights.
                   </p>
@@ -236,12 +236,12 @@ export default function HomePage() {
 
                 <Link
                   href={interviewHref}
-                  className="block rounded-xl border border-white/10 bg-slate-900/60 p-3.5 transition hover:border-cyan-400/50 hover:bg-slate-900/80"
+                  className="block rounded-xl border border-gray-200 bg-white/70 p-3.5 transition hover:border-cyan-400 hover:bg-white dark:border-white/10 dark:bg-slate-900/60 dark:hover:border-cyan-400/50 dark:hover:bg-slate-900/80"
                 >
-                  <p className="font-bold text-cyan-300">
+                  <p className="font-bold text-cyan-700 dark:text-cyan-300">
                     2. 10-Question Live Interview + Correct Answers →
                   </p>
-                  <p className="mt-1 text-slate-300">
+                  <p className="mt-1 text-gray-600 dark:text-slate-300">
                     Grades every answer on 50% semantic meaning + accuracy and
                     unlocks 8 interactive charts after submission.
                   </p>
@@ -249,12 +249,12 @@ export default function HomePage() {
 
                 <Link
                   href={isLoggedIn ? "/dashboard/skills" : "/register"}
-                  className="block rounded-xl border border-white/10 bg-slate-900/60 p-3.5 transition hover:border-purple-400/50 hover:bg-slate-900/80"
+                  className="block rounded-xl border border-gray-200 bg-white/70 p-3.5 transition hover:border-purple-400 hover:bg-white dark:border-white/10 dark:bg-slate-900/60 dark:hover:border-purple-400/50 dark:hover:bg-slate-900/80"
                 >
-                  <p className="font-bold text-purple-300">
+                  <p className="font-bold text-purple-700 dark:text-purple-300">
                     3. Skill Gaps, Roadmap &amp; AI Assistant →
                   </p>
-                  <p className="mt-1 text-slate-300">
+                  <p className="mt-1 text-gray-600 dark:text-slate-300">
                     Turns real assessment weaknesses into tracked study plans
                     with 24/7 context-aware assistant help.
                   </p>

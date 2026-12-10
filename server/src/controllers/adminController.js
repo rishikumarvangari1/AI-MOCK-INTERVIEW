@@ -121,7 +121,7 @@ exports.updateUserRole = async (req, res) => {
     const updated = await User.findByIdAndUpdate(
       userId,
       { $set: { role } },
-      { new: true }
+      { returnDocument: "after" }
     ).select("name email role createdAt");
 
     if (!updated) {

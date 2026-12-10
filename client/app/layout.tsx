@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
+import Script from "next/script";
 import "./globals.css";
 
 import Navbar from "@/components/Navbar";
@@ -417,6 +418,16 @@ export default function RootLayout({
         className="flex min-h-screen flex-col bg-white text-gray-900 antialiased"
         suppressHydrationWarning
       >
+        <Script id="theme-init" strategy="beforeInteractive">
+          {`try {
+            var root = document.documentElement;
+            var savedTheme = localStorage.getItem("mockinterview_theme");
+            var dark = savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches);
+            root.classList.toggle("dark", dark);
+            root.setAttribute("data-accent", localStorage.getItem("accent_palette") || "indigo");
+            root.setAttribute("data-ai-theme", localStorage.getItem("ai_theme_style") || "neural");
+          } catch {}`}
+        </Script>
         <StructuredData />
 
         <ThemeProvider>

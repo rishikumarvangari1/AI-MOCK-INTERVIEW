@@ -37,7 +37,7 @@ describe("Phase 1 — Config, Domains, Logger & AI Abstraction Unit Tests", () =
   });
 
   it("canonical DOMAINS catalog resolves known IDs, aliases, custom slugs, and rejects malformed input", () => {
-    assert.equal(DOMAINS.length, 22);
+    assert.equal(DOMAINS.length, 50);
     for (const domain of DOMAINS) {
       assert.ok(Array.isArray(domain.topics) && domain.topics.length >= 6);
     }
@@ -147,6 +147,7 @@ describe("Phase 1 — Express API Security, Routing & Error Contract Integration
 
     assert.equal(res.status, 200);
     assert.equal(body.success, true);
+    assert.equal(typeof body.smtpConfigured, "boolean");
     assert.equal(res.headers.get("x-powered-by"), null);
     assert.equal(res.headers.get("x-content-type-options"), "nosniff");
     assert.equal(res.headers.get("x-frame-options"), "DENY");
@@ -154,14 +155,28 @@ describe("Phase 1 — Express API Security, Routing & Error Contract Integration
     assert.ok(res.headers.get("ratelimit-limit"));
   });
 
-  it("GET /api/domains serves the canonical 22-domain catalog", async () => {
+  it("GET /api/domains serves the canonical 50-domain catalog", async () => {
     const res = await request("/api/domains");
     const body = await res.json();
 
     assert.equal(res.status, 200);
     assert.equal(body.success, true);
-    assert.equal(body.count, 22);
-    assert.equal(body.domains.length, 22);
+    assert.equal(body.count, 50);
+    assert.equal(body.domains.length, 50);
+  });
+
+  it("allows the X-API-Key header in CORS preflight for configured local origins", async () => {
+    const res = await request("/api/part-f/export", {
+      method: "OPTIONS",
+      headers: {
+        origin: "http://localhost:3000",
+        "access-control-request-method": "GET",
+        "access-control-request-headers": "x-api-key",
+      },
+    });
+
+    assert.equal(res.status, 204);
+    assert.match(res.headers.get("access-control-allow-headers"), /x-api-key/i);
   });
 
   it("returns structured 404 JSON for unknown routes", async () => {

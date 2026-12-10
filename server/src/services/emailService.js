@@ -1,36 +1,96 @@
-const { Resend } = require("resend");
+const nodemailer = require("nodemailer");
 const { getConfig, isPlaceholderValue } = require("../config/env");
 const logger = require("../utils/logger");
 
-function isResendConfigured(config = getConfig()) {
+function isSmtpConfigured(config = getConfig()) {
   return (
-    Boolean(config.resendApiKey) &&
-    Boolean(config.resendFromEmail) &&
-    !isPlaceholderValue(config.resendApiKey) &&
-    !isPlaceholderValue(config.resendFromEmail)
+    Boolean(config.smtpHost) &&
+    Boolean(config.smtpUser) &&
+    Boolean(config.smtpPassword) &&
+    !isPlaceholderValue(config.smtpHost) &&
+    !isPlaceholderValue(config.smtpUser) &&
+    !isPlaceholderValue(config.smtpPassword)
   );
 }
 
-function buildResetPasswordUrl(rawToken, email) {
+function buildResetPasswordUrl(rawToken) {
   const { frontendUrl } = getConfig();
-  return `${frontendUrl}/reset-password?token=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(email || "")}`;
+  if (process.env.NODE_ENV === "production") {
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(frontendUrl);
+    } catch {
+      throw new Error("FRONTEND_URL must be a valid HTTPS URL in production.");
+    }
+
+    if (
+      parsedUrl.protocol !== "https:" ||
+      ["localhost", "127.0.0.1", "::1"].includes(parsedUrl.hostname)
+    ) {
+      throw new Error("FRONTEND_URL must be a valid HTTPS URL in production.");
+    }
+  }
+
+  return `${frontendUrl}/reset-password?token=${encodeURIComponent(rawToken)}`;
+}
+
+function createTransporter(config) {
+  return nodemailer.createTransport({
+    host: config.smtpHost,
+    port: config.smtpPort,
+    secure: config.smtpPort === 465,
+    requireTLS: config.smtpPort !== 465,
+    connectionTimeout: 10_000,
+    greetingTimeout: 10_000,
+    socketTimeout: 20_000,
+    tls: {
+      minVersion: "TLSv1.2",
+    },
+    auth: {
+      user: config.smtpUser,
+      pass: config.smtpPassword,
+    },
+  });
+}
+
+function isRecipientAccepted(info, recipient) {
+  const expected = recipient.trim().toLowerCase();
+  return (
+    Array.isArray(info?.accepted) &&
+    info.accepted.some((entry) => {
+      const address =
+        typeof entry === "string" ? entry : entry?.address;
+      return typeof address === "string" && address.trim().toLowerCase() === expected;
+    })
+  );
+}
+
+function getFromAddress(config) {
+  const address =
+    config.smtpFrom && !isPlaceholderValue(config.smtpFrom)
+      ? config.smtpFrom
+      : config.smtpUser;
+
+  return {
+    name: config.smtpFromName || "AI Mock Interview",
+    address,
+  };
 }
 
 async function sendPasswordResetEmail({ to, name, resetToken }) {
   const config = getConfig();
 
-  if (!isResendConfigured(config)) {
-    return { sent: false, reason: "RESEND_NOT_CONFIGURED" };
+  if (!isSmtpConfigured(config)) {
+    return { sent: false, reason: "SMTP_NOT_CONFIGURED" };
   }
 
-  const resend = new Resend(config.resendApiKey);
-  const resetUrl = buildResetPasswordUrl(resetToken, to);
-  const safeName =
-    typeof name === "string" && name.trim() ? name.trim() : "there";
-  const htmlName = safeName.replace(/[<>&"]/g, "");
+  const transporter = createTransporter(config);
 
-  const { data, error } = await resend.emails.send({
-    from: config.resendFromEmail,
+  const resetUrl = buildResetPasswordUrl(resetToken);
+  const safeName = typeof name === "string" && name.trim() ? name.trim() : "there";
+
+  const info = await transporter.sendMail({
+    from: getFromAddress(config),
     to,
     subject: "Reset your AI Mock Interview password",
     text: [
@@ -44,7 +104,7 @@ async function sendPasswordResetEmail({ to, name, resetToken }) {
       "If you did not request a password reset, you can safely ignore this email.",
     ].join("\n"),
     html: [
-      `<p>Hi ${htmlName},</p>`,
+      `<p>Hi ${safeName.replace(/[<>&"]/g, "")},</p>`,
       "<p>We received a request to reset your <strong>AI Mock Interview</strong> account password.</p>",
       `<p><a href="${resetUrl}">Reset Password</a> (valid for 30 minutes)</p>`,
       `<p>If the button does not work, copy and paste this URL into your browser:<br /><code>${resetUrl}</code></p>`,
@@ -52,29 +112,57 @@ async function sendPasswordResetEmail({ to, name, resetToken }) {
     ].join("\n"),
   });
 
-  if (error) {
-    logger.error("password_reset_email_provider_failed", {
-      errorName: error.name || "ResendError",
-      statusCode: error.statusCode || null,
-      message: error.message || "Resend email delivery failed",
-    });
-
-    throw new Error(error.message || "Resend failed to send password reset email");
+  if (!isRecipientAccepted(info, to)) {
+    throw new Error("SMTP server did not accept the password reset recipient.");
   }
 
   logger.info("password_reset_email_sent", {
-    recipientDomain:
-      typeof to === "string" && to.includes("@")
-        ? to.split("@")[1]
-        : "unknown",
-    emailId: data?.id || null,
+    recipientDomain: typeof to === "string" && to.includes("@") ? to.split("@")[1] : "unknown",
   });
 
-  return { sent: true, id: data?.id || null };
+  return { sent: true };
+}
+
+async function sendPasswordResetConfirmationEmail({ to, name }) {
+  const config = getConfig();
+  if (!isSmtpConfigured(config)) {
+    return { sent: false, reason: "SMTP_NOT_CONFIGURED" };
+  }
+
+  const transporter = createTransporter(config);
+  const safeName = typeof name === "string" && name.trim() ? name.trim() : "there";
+
+  const info = await transporter.sendMail({
+    from: getFromAddress(config),
+    to,
+    subject: "Your AI Mock Interview password was updated",
+    text: [
+      `Hi ${safeName},`,
+      "",
+      "This is a confirmation that your AI Mock Interview account password was successfully changed.",
+      "If you did not make this change, please reset your password immediately.",
+    ].join("\n"),
+    html: [
+      `<p>Hi ${safeName.replace(/[<>&"]/g, "")},</p>`,
+      "<p>This is a confirmation that your <strong>AI Mock Interview</strong> account password was successfully changed.</p>",
+      "<p>If you did not make this change, please reset your password immediately.</p>",
+    ].join("\n"),
+  });
+
+  if (!isRecipientAccepted(info, to)) {
+    throw new Error("SMTP server did not accept the password confirmation recipient.");
+  }
+
+  logger.info("password_reset_confirmation_sent", {
+    recipientDomain: typeof to === "string" && to.includes("@") ? to.split("@")[1] : "unknown",
+  });
+
+  return { sent: true };
 }
 
 module.exports = {
-  isResendConfigured,
+  isSmtpConfigured,
   buildResetPasswordUrl,
   sendPasswordResetEmail,
+  sendPasswordResetConfirmationEmail,
 };

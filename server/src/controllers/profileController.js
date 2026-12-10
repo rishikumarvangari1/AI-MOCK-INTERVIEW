@@ -1,6 +1,8 @@
 const User = require("../models/User");
 const Interview = require("../models/Interview");
 const Resume = require("../models/resume");
+const Activity = require("../models/Activity");
+const { recordActivity } = require("../services/activityService");
 const logger = require("../utils/logger");
 
 const VALID_EXPERIENCE_LEVELS = new Set([
@@ -280,6 +282,15 @@ const updateProfile = async (req, res) => {
 
     await user.save();
 
+    void recordActivity({
+      userId: user._id,
+      type: body.preferences ? "settings_update" : "profile_update",
+      title: body.preferences ? "Updated preferences" : "Updated profile",
+      detail: "Profile or account preferences saved",
+      href: "/dashboard/profile",
+      req,
+    });
+
     return res.status(200).json({
       success: true,
       message: "Profile updated successfully",
@@ -325,6 +336,15 @@ const updateConsent = async (req, res) => {
     }
 
     await user.save();
+
+    void recordActivity({
+      userId: user._id,
+      type: body.preferences ? "settings_update" : "profile_update",
+      title: body.preferences ? "Updated preferences" : "Updated profile",
+      detail: "Profile or account preferences saved",
+      href: "/dashboard/profile",
+      req,
+    });
 
     return res.status(200).json({
       success: true,
@@ -415,12 +435,51 @@ const deleteAccount = async (req, res) => {
   }
 };
 
+const getMyActivity = async (req, res) => {
+  try {
+    const page = Math.max(1, Number(req.query.page) || 1);
+    const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
+    const skip = (page - 1) * limit;
+
+    const [items, total] = await Promise.all([
+      Activity.find({ userId: req.user.id })
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit)
+        .select("type title detail href userAgent createdAt")
+        .lean(),
+      Activity.countDocuments({ userId: req.user.id }),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      items,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.max(1, Math.ceil(total / limit)),
+      },
+      retentionNote:
+        "Activity records are append-only, never store passwords, tokens, or full resume text, and are retained until account deletion.",
+    });
+  } catch (error) {
+    logger.error("activity_fetch_failed", { requestId: req.requestId, error });
+    return res.status(500).json({
+      success: false,
+      code: "ACTIVITY_FETCH_FAILED",
+      message: "Unable to load activity history",
+    });
+  }
+};
+
 module.exports = {
   getProfile,
   updateProfile,
   updateConsent,
   exportMyData,
   deleteAccount,
+  getMyActivity,
   serializeProfile,
   computeProfileCompleteness,
 };

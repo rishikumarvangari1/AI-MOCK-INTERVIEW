@@ -30,7 +30,30 @@ const MAX_DOMAIN_LENGTH = 80;
 const MAX_ANSWER_LENGTH = 8000;
 const MAX_PER_QUESTION = 10;
 const DEFAULT_QUESTION_COUNT = 10;
+const MAX_QUESTION_COUNT = 20;
 const DEFAULT_TIME_LIMIT_SECONDS = 1800; // 30 minutes
+
+function hashQuestionText(text) {
+  return crypto
+    .createHash("sha256")
+    .update(String(text || "").toLowerCase().replace(/\s+/g, " ").trim())
+    .digest("hex");
+}
+
+async function getPriorQuestionHashes(userId, domainId) {
+  const past = await Interview.find({ userId, domainId })
+    .sort({ createdAt: -1 })
+    .limit(10)
+    .select("questions.text")
+    .lean();
+  const hashes = new Set();
+  for (const item of past) {
+    for (const q of item.questions || []) {
+      if (q?.text) hashes.add(hashQuestionText(q.text));
+    }
+  }
+  return hashes;
+}
 
 const VALID_MODES = new Set(["adaptive", "structured"]);
 const VALID_TYPES = new Set(["technical", "hr", "behavioral", "mixed", "coding"]);
@@ -428,7 +451,7 @@ const startInterview = async (req, res) => {
 
     const rawCount = Number(body.questionCount);
     const questionCount = Number.isInteger(rawCount)
-      ? Math.min(10, Math.max(1, rawCount))
+      ? Math.min(MAX_QUESTION_COUNT, Math.max(1, rawCount))
       : DEFAULT_QUESTION_COUNT;
 
     const rawLimit = Number(body.timeLimitSeconds);
@@ -1561,8 +1584,88 @@ const deleteInterview = async (req, res) => {
   }
 };
 
+// POST /api/interviews/preview — Show full question preview & rubric before starting
+const previewInterviewQuestions = async (req, res) => {
+  try {
+    const userId = getUserId(req);
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const rawDomain = typeof body.domain === "string" ? body.domain.trim() : "";
+    const resolved = resolveDomain(rawDomain);
+    if (!resolved) {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_DOMAIN",
+        message: "Please select a valid interview domain",
+      });
+    }
+
+    const levelRaw =
+      typeof body.experienceLevel === "string"
+        ? body.experienceLevel.trim().toLowerCase()
+        : typeof body.difficulty === "string"
+          ? body.difficulty.trim().toLowerCase()
+          : "intermediate";
+    const experienceLevel = VALID_EXPERIENCE.has(levelRaw)
+      ? levelRaw
+      : "intermediate";
+    const rawCount = Number(body.questionCount);
+    const questionCount = Number.isInteger(rawCount)
+      ? Math.min(MAX_QUESTION_COUNT, Math.max(1, rawCount))
+      : DEFAULT_QUESTION_COUNT;
+
+    const priorHashes = await getPriorQuestionHashes(userId, resolved.id);
+    const generated = await generateInterviewQuestions({
+      domainId: resolved.id,
+      domainTitle: resolved.title,
+      topics: resolved.topics,
+      interviewType: "technical",
+      experienceLevel,
+      difficulty: experienceLevel,
+      codingLanguage: "javascript",
+      questionCount: Math.min(MAX_QUESTION_COUNT, questionCount + 5),
+      resumeSnippet: "",
+      jobDescriptionSnippet: "",
+    });
+
+    const fresh = (generated.questions || []).filter(
+      (q) => !priorHashes.has(hashQuestionText(q.text))
+    );
+    const selected = (fresh.length >= questionCount ? fresh : generated.questions || []).slice(
+      0,
+      questionCount
+    );
+
+    const preview = selected.map((q, idx) => ({
+      id: idx + 1,
+      text: q.text,
+      level: q.level || experienceLevel,
+      topic: q.topic || resolved.title,
+      expectedConcepts: q.expectedConcepts || [],
+    }));
+
+    return res.status(200).json({
+      success: true,
+      domain: resolved.title,
+      domainId: resolved.id,
+      level: experienceLevel,
+      questionSource: generated.questionSource,
+      rubric: {
+        semanticUnderstanding: "50%",
+        technicalAccuracy: "20%",
+        completeness: "15%",
+        clarity: "10%",
+        practicalApplication: "5%",
+      },
+      questions: preview,
+    });
+  } catch (error) {
+    return handleError(req, res, error, "Failed to preview interview questions");
+  }
+};
+
 module.exports = {
   startInterview,
+  previewInterviewQuestions,
   saveAnswers,
   submitAnswer,
   completeInterview,

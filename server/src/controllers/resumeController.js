@@ -15,6 +15,8 @@ const {
   compareResumeVersions,
 } = require("../services/resumeParserService");
 const { AppError } = require("../utils/errors");
+const { computeResumeRoleFit } = require("../services/resumeScoringService");
+const { recordActivity } = require("../services/activityService");
 const logger = require("../utils/logger");
 
 const getUserId = (req) => {
@@ -380,6 +382,16 @@ exports.analyzeResume = async (req, res) => {
     const parsedInfo = parseResumeStructure(resume.resumeText);
     const baseline = buildBaselineAtsReport(parsedInfo);
     const safeResumeText = sanitizePromptInput(resume.resumeText, 18000);
+    const targetRole =
+      typeof req.body?.targetRole === "string"
+        ? req.body.targetRole.trim().slice(0, 120)
+        : "";
+    const quantitativeAnalysis = computeResumeRoleFit({
+      resumeText: resume.resumeText,
+      detectedSkills: parsedInfo.parsed.skills,
+      targetRole,
+      structureScore: baseline.overallScore,
+    });
 
     const aiResult = await askAIJson(
       `You are an expert ATS resume auditor and senior technical career coach.
@@ -448,11 +460,25 @@ Return ONLY valid JSON with no markdown fences matching this exact schema:
     resume.analysis = formatAtsMarkdown(atsReport);
     await resume.save();
 
+    void recordActivity({
+      userId,
+      type: "resume_analyze",
+      title: "Analyzed resume",
+      detail: targetRole
+        ? `Target role: ${targetRole} (Suitability ${quantitativeAnalysis.suitabilityScore}%)`
+        : `ATS baseline score ${atsReport.overallScore}%`,
+      href: "/dashboard/resume",
+      req,
+    });
+
     return res.status(200).json({
       success: true,
       message: "AI ATS resume analysis completed successfully.",
       atsReport: resume.atsReport,
       analysis: resume.analysis,
+      quantitativeAnalysis,
+      aiGeneratedNotice:
+        "Qualitative strengths, suggestions, and action plan are AI-generated; suitability and TF-IDF metrics are deterministic.",
       resume: serializeResume(resume),
     });
   } catch (error) {

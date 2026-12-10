@@ -2,8 +2,38 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Chart as ChartJS,
+  ArcElement,
+  BarElement,
+  CategoryScale,
+  LinearScale,
+  Tooltip,
+  Legend,
+} from "chart.js";
+import { Bar, Pie } from "react-chartjs-2";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { apiRequest } from "@/lib/api";
+
+ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
+
+type QuantitativeAnalysis = {
+  targetRole: string;
+  suitabilityScore: number;
+  keywordCoveragePct: number;
+  tfidfCosineSimilarity: number;
+  tfidfCosinePct: number;
+  matchedSkills: string[];
+  missingSkills: string[];
+  strengthVsGap: { matchedCount: number; missingCount: number };
+  categoryDistribution: Array<{
+    category: string;
+    matched: number;
+    total: number;
+    coveragePct: number;
+  }>;
+  formulaDescription: string;
+};
 
 type ResumeTab = "ats" | "jd" | "rewrite" | "history";
 
@@ -156,6 +186,10 @@ function ResumeAnalyzerWorkspace() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  // Target role & quantitative TF-IDF analysis
+  const [targetRole, setTargetRole] = useState("Full Stack Developer");
+  const [quantAnalysis, setQuantAnalysis] = useState<QuantitativeAnalysis | null>(null);
+
   // JD Matcher form
   const [jdRole, setJdRole] = useState("");
   const [jdText, setJdText] = useState("");
@@ -267,11 +301,16 @@ function ResumeAnalyzerWorkspace() {
       const res = await apiRequest<{
         message: string;
         resume: ResumeItem;
+        quantitativeAnalysis?: QuantitativeAnalysis;
       }>(`/api/resume/${resume.id}/analyze`, {
         method: "POST",
+        body: { targetRole: targetRole.trim() },
         timeoutMs: 90_000,
       });
       setResume(res.resume);
+      if (res.quantitativeAnalysis) {
+        setQuantAnalysis(res.quantitativeAnalysis);
+      }
       setNotice(res.message);
       await refreshHistory();
     } catch (err) {
@@ -562,6 +601,15 @@ function ResumeAnalyzerWorkspace() {
                   </span>
                 )}
 
+                <input
+                  type="text"
+                  aria-label="Target job role or study field"
+                  value={targetRole}
+                  onChange={(e) => setTargetRole(e.target.value)}
+                  placeholder="Target role (e.g. Full Stack Developer)"
+                  className="rounded-full border border-gray-300 bg-white px-4 py-1.5 text-xs text-gray-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                />
+
                 <button
                   type="button"
                   disabled={analyzing}
@@ -603,6 +651,95 @@ function ResumeAnalyzerWorkspace() {
               not guaranteed recruiter outcomes. Scanned image-only PDFs require
               text-based exports when OCR is unavailable.
             </p>
+
+            {quantAnalysis && (
+              <section className="mt-6 rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm dark:border-indigo-900/50 dark:bg-slate-900">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="text-base font-bold text-slate-900 dark:text-slate-100">
+                      Target Role Fit ({quantAnalysis.targetRole}) — {quantAnalysis.suitabilityScore}% Suitability
+                    </h2>
+                    <p className="mt-1 text-xs text-slate-600 dark:text-slate-400">
+                      Keyword Coverage: {quantAnalysis.keywordCoveragePct}% • TF-IDF Cosine Similarity: {quantAnalysis.tfidfCosineSimilarity} ({quantAnalysis.tfidfCosinePct}%)
+                    </p>
+                    <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+                      {quantAnalysis.formulaDescription}
+                    </p>
+                  </div>
+                  <Link
+                    href={`/dashboard/roadmap?missing=${encodeURIComponent(quantAnalysis.missingSkills.join(","))}`}
+                    className="rounded-full bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                  >
+                    Open Career Roadmap with Missing Skills →
+                  </Link>
+                </div>
+
+                <div className="mt-5 grid gap-5 md:grid-cols-3">
+                  <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                    <h3 className="mb-2 text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Skill Match Breakdown (Bar)
+                    </h3>
+                    <Bar
+                      data={{
+                        labels: ["Keyword Coverage %", "TF-IDF Cosine %", "Suitability %"],
+                        datasets: [
+                          {
+                            label: "Score %",
+                            data: [
+                              quantAnalysis.keywordCoveragePct,
+                              quantAnalysis.tfidfCosinePct,
+                              quantAnalysis.suitabilityScore,
+                            ],
+                            backgroundColor: ["#4f46e5", "#0891b2", "#16a34a"],
+                          },
+                        ],
+                      }}
+                      options={{ responsive: true, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }}
+                    />
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                    <h3 className="mb-2 text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Category Coverage (Histogram)
+                    </h3>
+                    <Bar
+                      data={{
+                        labels: quantAnalysis.categoryDistribution.map((c) => c.category),
+                        datasets: [
+                          {
+                            label: "Coverage %",
+                            data: quantAnalysis.categoryDistribution.map((c) => c.coveragePct),
+                            backgroundColor: "#6366f1",
+                          },
+                        ],
+                      }}
+                      options={{ responsive: true, plugins: { legend: { display: false } }, scales: { y: { min: 0, max: 100 } } }}
+                    />
+                  </div>
+
+                  <div className="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+                    <h3 className="mb-2 text-xs font-bold text-slate-700 dark:text-slate-300">
+                      Strength vs Gap Split (Pie)
+                    </h3>
+                    <Pie
+                      data={{
+                        labels: ["Matched Skills", "Missing Skills"],
+                        datasets: [
+                          {
+                            data: [
+                              quantAnalysis.strengthVsGap.matchedCount,
+                              quantAnalysis.strengthVsGap.missingCount,
+                            ],
+                            backgroundColor: ["#16a34a", "#f59e0b"],
+                          },
+                        ],
+                      }}
+                      options={{ responsive: true }}
+                    />
+                  </div>
+                </div>
+              </section>
+            )}
 
             {/* Feature Tabs */}
             <nav

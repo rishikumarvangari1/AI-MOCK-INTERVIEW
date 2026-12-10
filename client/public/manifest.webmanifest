@@ -1,0 +1,9 @@
+{
+  "name": "AI Mock Interview & Career Intelligence",
+  "short_name": "AI Interview",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#080b16",
+  "theme_color": "#4f46e5",
+  "description": "Practice mock interviews, analyze resumes, and learn programming skills."
+}

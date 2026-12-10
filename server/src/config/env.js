@@ -74,13 +74,20 @@ function getConfig() {
   const clientUrl = (process.env.CLIENT_URL || "http://localhost:3000").trim();
   const frontendUrl = (process.env.FRONTEND_URL || clientUrl).trim().replace(/\/+$/, "");
   const corsRaw = process.env.CORS_ORIGIN || process.env.CLIENT_URL || "http://localhost:3000,http://127.0.0.1:3000";
+  const mergedCors = Array.from(
+    new Set([
+      ...parseCorsOrigins(corsRaw).map((o) => o.replace(/\/+$/, "")),
+      ...(clientUrl ? [clientUrl.replace(/\/+$/, "")] : []),
+      ...(frontendUrl ? [frontendUrl] : []),
+    ])
+  );
   const smtpPort = Number(process.env.SMTP_PORT || 587);
 
   return {
     port: Number.isFinite(port) && port > 0 ? port : 5000,
     nodeEnv,
     isProduction: nodeEnv === "production",
-    corsOrigins: parseCorsOrigins(corsRaw),
+    corsOrigins: mergedCors,
     clientUrl,
     frontendUrl,
     mongoUri: (process.env.MONGO_URI || "").trim(),
@@ -97,13 +104,12 @@ function getConfig() {
     groqModel: (process.env.GROQ_MODEL || "openai/gpt-oss-20b").trim(),
     openrouterApiKey: (process.env.OPENROUTER_API_KEY || "").trim(),
     openrouterModel: (process.env.OPENROUTER_MODEL || "liquid/lfm-3-1.7b:free").trim(),
-    resendApiKey: (process.env.RESEND_API_KEY || "").trim(),
-    resendFromEmail: (process.env.RESEND_FROM_EMAIL || "").trim(),
     smtpHost: (process.env.SMTP_HOST || "").trim(),
     smtpPort: Number.isFinite(smtpPort) && smtpPort > 0 ? smtpPort : 587,
-    smtpUser: (process.env.SMTP_USER || "").trim(),
+    smtpUser: (process.env.SMTP_USER || process.env.SMTP_USERNAME || "").trim(),
     smtpPassword: (process.env.SMTP_PASSWORD || "").trim(),
     smtpFrom: (process.env.SMTP_FROM || "").trim(),
+    smtpFromName: (process.env.SMTP_FROM_NAME || "AI Mock Interview").trim(),
   };
 }
 
@@ -156,15 +162,17 @@ function validateConfig(options = {}) {
     );
   }
 
-  const hasResend =
-    Boolean(config.resendApiKey) &&
-    Boolean(config.resendFromEmail) &&
-    !isPlaceholderValue(config.resendApiKey) &&
-    !isPlaceholderValue(config.resendFromEmail);
+  const hasSmtp =
+    Boolean(config.smtpHost) &&
+    Boolean(config.smtpUser) &&
+    Boolean(config.smtpPassword) &&
+    !isPlaceholderValue(config.smtpHost) &&
+    !isPlaceholderValue(config.smtpUser) &&
+    !isPlaceholderValue(config.smtpPassword);
 
-  if (!hasResend) {
+  if (!hasSmtp) {
     warnings.push(
-      "Resend email is not configured (RESEND_API_KEY, RESEND_FROM_EMAIL). Live password-reset email delivery requires valid Resend credentials."
+      "SMTP email is not configured (SMTP_HOST, SMTP_USER, SMTP_PASSWORD). Live password-reset email delivery requires valid SMTP credentials."
     );
   }
 
@@ -179,7 +187,7 @@ function validateConfig(options = {}) {
       openrouter: hasOpenRouter,
       primary: config.aiPrimaryProvider,
     },
-    resendConfigured: hasResend,
+    smtpConfigured: hasSmtp,
   };
 }
 

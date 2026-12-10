@@ -223,3 +223,61 @@ exports.deleteJob = async (req, res) => {
     });
   }
 };
+
+// GET /api/jobs/search — Real job-data provider only (never invents vacancies)
+exports.searchJobs = async (req, res) => {
+  try {
+    const query = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 100) : "";
+    const appId = (process.env.ADZUNA_APP_ID || "").trim();
+    const appKey = (process.env.ADZUNA_APP_KEY || "").trim();
+
+    if (!appId || !appKey) {
+      return res.status(200).json({
+        success: true,
+        configured: false,
+        listings: [],
+        message:
+          "Live job-data provider is not configured (set ADZUNA_APP_ID and ADZUNA_APP_KEY in server/.env). Use the manual application tracker below.",
+      });
+    }
+
+    const url = `https://api.adzuna.com/v1/api/jobs/us/search/1?app_id=${encodeURIComponent(
+      appId
+    )}&app_key=${encodeURIComponent(appKey)}&results_per_page=10&what=${encodeURIComponent(
+      query || "software engineer"
+    )}`;
+    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    if (!response.ok) {
+      return res.status(502).json({
+        success: false,
+        configured: true,
+        listings: [],
+        message: `Job provider returned status ${response.status}`,
+      });
+    }
+
+    const data = await response.json();
+    const listings = (data.results || []).map((item) => ({
+      provider: "Adzuna",
+      externalId: String(item.id || ""),
+      title: item.title || "",
+      company: item.company?.display_name || "",
+      location: item.location?.display_name || "",
+      url: item.redirect_url || "",
+      retrievedAt: new Date().toISOString(),
+    }));
+
+    return res.status(200).json({
+      success: true,
+      configured: true,
+      listings,
+    });
+  } catch (error) {
+    logger.error("job_search_failed", { requestId: req.requestId, error });
+    return res.status(500).json({
+      success: false,
+      code: "JOB_SEARCH_FAILED",
+      message: "Unable to query live job listings.",
+    });
+  }
+};

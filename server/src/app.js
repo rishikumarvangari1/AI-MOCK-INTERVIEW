@@ -3,6 +3,7 @@ const cors = require("cors");
 const mongoose = require("mongoose");
 
 const { getConfig, validateConfig } = require("./config/env");
+const { getFeatureFlags } = require("./config/featureFlags");
 const { DOMAINS } = require("./config/domains");
 const {
   securityHeaders,
@@ -24,6 +25,13 @@ const notificationRoutes = require("./routes/notificationRoutes");
 const analyticsRoutes = require("./routes/analyticsRoutes");
 const assistantRoutes = require("./routes/assistantRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const learningLabRoutes = require("./routes/learningLabRoutes");
+const workspaceFeaturesRoutes = require("./routes/workspaceFeaturesRoutes");
+const partERoutes = require("./routes/partERoutes");
+const partDRoutes = require("./routes/partDRoutes");
+const partFRoutes = require("./routes/partFRoutes");
+const partGRoutes = require("./routes/partGRoutes");
+const partHRoutes = require("./routes/partHRoutes");
 
 function createApp(options = {}) {
   const config = getConfig();
@@ -51,7 +59,7 @@ function createApp(options = {}) {
       },
       credentials: true,
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-      allowedHeaders: ["Content-Type", "Authorization", "X-Request-Id", "X-Requested-With"],
+      allowedHeaders: ["Content-Type", "Authorization", "X-API-Key", "X-Request-Id", "X-Requested-With"],
     })
   );
 
@@ -117,8 +125,23 @@ function createApp(options = {}) {
       message: "Backend is running",
       database:
         mongoose.connection.readyState === 1 ? "Connected" : "Disconnected",
+      smtpConfigured: check.smtpConfigured,
       aiProviders: check.providers,
+      featureFlags: getFeatureFlags(),
       timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Version & build metadata (never exposes secrets)
+  const STARTED_AT = new Date().toISOString();
+  app.get("/api/version", (_req, res) => {
+    res.status(200).json({
+      success: true,
+      name: "ai-mock-interview-server",
+      version: "2.0.0",
+      nodeVersion: process.version,
+      commit: process.env.RENDER_GIT_COMMIT || process.env.GIT_COMMIT || "local",
+      startedAt: STARTED_AT,
     });
   });
 
@@ -144,6 +167,13 @@ function createApp(options = {}) {
   app.use("/api/analytics", analyticsRoutes);
   app.use("/api/assistant", assistantRoutes);
   app.use("/api/admin", adminRoutes);
+  app.use("/api/learning-lab", learningLabRoutes);
+  app.use("/api/workspace", workspaceFeaturesRoutes);
+  app.use("/api/part-e", partERoutes);
+  app.use("/api/part-d", partDRoutes);
+  app.use("/api/part-f", partFRoutes);
+  app.use("/api/part-g", partGRoutes);
+  app.use("/api/part-h", partHRoutes);
 
   // Structured 404 & global error handler
   app.use(notFoundHandler);

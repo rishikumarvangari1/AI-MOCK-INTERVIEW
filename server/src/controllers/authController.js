@@ -3,7 +3,8 @@ const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const logger = require("../utils/logger");
 const { getConfig, isWeakJwtSecret } = require("../config/env");
-const { sendPasswordResetEmail } = require("../services/emailService");
+const { sendPasswordResetEmail, sendPasswordResetConfirmationEmail } = require("../services/emailService");
+const { recordActivity } = require("../services/activityService");
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const AUTH_COOKIE_NAME = "auth_token";
@@ -54,6 +55,30 @@ const formatUser = (user) => ({
   role: user.role || "student",
   createdAt: user.createdAt,
 });
+
+async function findUserByResetToken(token, includePassword = false) {
+  const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+  const selectedFields = [
+    "+resetPasswordTokenHash",
+    "+resetPasswordExpiresAt",
+    ...(includePassword ? ["+password"] : []),
+  ].join(" ");
+  const user = await User.findOne({
+    resetPasswordTokenHash: tokenHash,
+    resetPasswordExpiresAt: { $gt: new Date() },
+  }).select(selectedFields);
+
+  const tokenMatches =
+    user &&
+    typeof user.resetPasswordTokenHash === "string" &&
+    user.resetPasswordTokenHash.length === tokenHash.length &&
+    crypto.timingSafeEqual(
+      Buffer.from(tokenHash, "hex"),
+      Buffer.from(user.resetPasswordTokenHash, "hex")
+    );
+
+  return tokenMatches ? user : null;
+}
 
 // REGISTER USER
 const register = async (req, res) => {
@@ -129,6 +154,14 @@ const register = async (req, res) => {
 
     const token = generateToken(user._id.toString(), user.role || "student");
     setAuthCookie(res, token);
+    void recordActivity({
+      userId: user._id,
+      type: "auth_register",
+      title: "Account registered",
+      detail: "Created a new AI Mock Interview account",
+      href: "/dashboard/activity",
+      req,
+    });
 
     return res.status(201).json({
       success: true,
@@ -204,6 +237,14 @@ const login = async (req, res) => {
 
     const token = generateToken(user._id.toString(), user.role || "student");
     setAuthCookie(res, token);
+    void recordActivity({
+      userId: user._id,
+      type: "auth_login",
+      title: "Signed in",
+      detail: "Authenticated session started",
+      href: "/dashboard/activity",
+      req,
+    });
 
     return res.status(200).json({
       success: true,
@@ -310,6 +351,15 @@ const forgotPassword = async (req, res) => {
         });
       }
 
+      void recordActivity({
+        userId: user._id,
+        type: "password_reset_request",
+        title: "Password reset requested",
+        detail: emailDelivered ? "Reset link emailed" : "Reset link generated",
+        href: "/dashboard/activity",
+        req,
+      });
+
       if (!emailDelivered && process.env.NODE_ENV !== "production") {
         devResetToken = rawToken;
       }
@@ -318,12 +368,12 @@ const forgotPassword = async (req, res) => {
     return res.status(200).json({
       success: true,
       message:
-        "If an account exists for that email, a password reset link has been sent.",
+        "If an account exists for that email and delivery succeeds, a reset link will be sent.",
       ...(devResetToken
         ? {
             devResetToken,
             notice:
-              "Development preview token returned because Resend email delivery is not configured.",
+              "Development preview token returned because SMTP email delivery is not configured.",
           }
         : {}),
     });
@@ -336,6 +386,49 @@ const forgotPassword = async (req, res) => {
       success: false,
       code: "FORGOT_PASSWORD_FAILED",
       message: "Unable to process password reset request",
+    });
+  }
+};
+
+// VERIFY RESET TOKEN AND IDENTIFY THE ACCOUNT
+const verifyResetToken = async (req, res) => {
+  try {
+    const token =
+      typeof req.body?.token === "string" ? req.body.token.trim() : "";
+
+    if (!token || token.length < 16) {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_RESET_TOKEN",
+        message: "A valid reset token is required",
+      });
+    }
+
+    const user = await findUserByResetToken(token);
+    if (!user) {
+      return res.status(400).json({
+        success: false,
+        code: "INVALID_OR_EXPIRED_TOKEN",
+        message: "Reset token is invalid or has expired",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      account: {
+        name: user.name,
+        email: user.email,
+      },
+    });
+  } catch (error) {
+    logger.error("auth_verify_reset_token_failed", {
+      requestId: req.requestId,
+      error,
+    });
+    return res.status(500).json({
+      success: false,
+      code: "RESET_TOKEN_VERIFICATION_FAILED",
+      message: "Unable to verify reset token",
     });
   }
 };
@@ -356,11 +449,19 @@ const resetPassword = async (req, res) => {
       });
     }
 
-    if (!password || !password.trim() || password.length < 6 || password.length > 128) {
+    if (
+      !password ||
+      !password.trim() ||
+      password.length < 8 ||
+      password.length > 128 ||
+      !/[a-z]/i.test(password) ||
+      !/\d/.test(password)
+    ) {
       return res.status(400).json({
         success: false,
         code: "VALIDATION_ERROR",
-        message: "New password must be between 6 and 128 characters",
+        message:
+          "New password must be 8–128 characters and include a letter and a number",
       });
     }
 
@@ -375,12 +476,7 @@ const resetPassword = async (req, res) => {
       });
     }
 
-    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-    const user = await User.findOne({
-      resetPasswordTokenHash: tokenHash,
-      resetPasswordExpiresAt: { $gt: new Date() },
-    }).select("+password +resetPasswordTokenHash +resetPasswordExpiresAt");
-
+    const user = await findUserByResetToken(token, true);
     if (!user) {
       return res.status(400).json({
         success: false,
@@ -393,6 +489,22 @@ const resetPassword = async (req, res) => {
     user.resetPasswordTokenHash = null;
     user.resetPasswordExpiresAt = null;
     await user.save();
+
+    void sendPasswordResetConfirmationEmail({
+      to: user.email,
+      name: user.name,
+    }).catch((err) => {
+      logger.warn("auth_reset_confirmation_email_failed", { error: err?.message });
+    });
+
+    void recordActivity({
+      userId: user._id,
+      type: "password_reset_complete",
+      title: "Password reset completed",
+      detail: "Password updated using single-use reset token",
+      href: "/dashboard/activity",
+      req,
+    });
 
     return res.status(200).json({
       success: true,
@@ -417,6 +529,7 @@ module.exports = {
   logout,
   getMe,
   forgotPassword,
+  verifyResetToken,
   resetPassword,
   generateToken,
   formatUser,

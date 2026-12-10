@@ -141,8 +141,14 @@ function InterviewSessionInner() {
   const [codingLanguage, setCodingLanguage] = useState("javascript");
   const [jobDescription, setJobDescription] = useState("");
   const [difficulty, setDifficulty] = useState<Difficulty>("mixed");
-  const [questionCount] = useState<number>(10);
+  const [questionCount, setQuestionCount] = useState<number>(10);
   const [timeLimitMinutes, setTimeLimitMinutes] = useState<number>(30);
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewData, setPreviewData] = useState<{
+    questions: Array<{ id: number; text: string; level: string; topic: string }>;
+    rubric?: Record<string, string>;
+    questionSource?: string;
+  } | null>(null);
   const [useResume, setUseResume] = useState<boolean>(Boolean(resumeIdParam));
   const [allowPasteAccommodation, setAllowPasteAccommodation] = useState(false);
   const [rulesAcknowledged, setRulesAcknowledged] = useState(true);
@@ -525,6 +531,31 @@ function InterviewSessionInner() {
     if (phase === "review") setPhase("session");
   }
 
+  async function handlePreviewQuestions() {
+    if (previewLoading) return;
+    setError("");
+    try {
+      setPreviewLoading(true);
+      const res = await apiRequest<{
+        questions: Array<{ id: number; text: string; level: string; topic: string }>;
+        rubric?: Record<string, string>;
+        questionSource?: string;
+      }>("/api/interviews/preview", {
+        method: "POST",
+        body: {
+          domain: selectedDomain === "custom" ? customDomainName : selectedDomain,
+          experienceLevel,
+          questionCount,
+        },
+      });
+      setPreviewData(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to preview questions.");
+    } finally {
+      setPreviewLoading(false);
+    }
+  }
+
   async function handleStartSession(e: React.FormEvent, forceNew = false) {
     e.preventDefault();
     if (!rulesAcknowledged) {
@@ -858,13 +889,58 @@ function InterviewSessionInner() {
                   </p>
                 </div>
               </div>
-              <button
-                type="submit"
-                className="rounded-full bg-indigo-600 px-6 py-3 text-xs font-bold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700"
-              >
-                ▶ Start Live 10-Question Interview →
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                <select
+                  aria-label="Question count"
+                  value={questionCount}
+                  onChange={(e) => setQuestionCount(Number(e.target.value))}
+                  className="rounded-full border border-indigo-200 bg-white px-3 py-2 text-xs font-semibold text-gray-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                >
+                  {[5, 10, 15, 20].map((n) => (
+                    <option key={n} value={n}>
+                      {n} Questions
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="button"
+                  disabled={previewLoading}
+                  onClick={() => void handlePreviewQuestions()}
+                  className="rounded-full border border-indigo-300 bg-white px-4 py-2.5 text-xs font-bold text-indigo-700 transition hover:bg-indigo-50 disabled:opacity-60 dark:border-indigo-700 dark:bg-slate-800 dark:text-indigo-300"
+                >
+                  {previewLoading ? "Loading Preview..." : "Preview Questions"}
+                </button>
+                <button
+                  type="submit"
+                  className="rounded-full bg-indigo-600 px-6 py-3 text-xs font-bold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700"
+                >
+                  ▶ Start Live {questionCount}-Question Interview →
+                </button>
+              </div>
             </div>
+
+            {previewData && (
+              <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 dark:border-slate-700 dark:bg-slate-800/60">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                    Question Preview ({previewData.questions.length} Questions)
+                  </h3>
+                  {previewData.rubric && (
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      Rubric: Semantic {previewData.rubric.semanticUnderstanding} • Accuracy {previewData.rubric.technicalAccuracy} • Completeness {previewData.rubric.completeness} • Clarity {previewData.rubric.clarity} • Practical {previewData.rubric.practicalApplication}
+                    </span>
+                  )}
+                </div>
+                <ol className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1 text-xs text-slate-700 dark:text-slate-200">
+                  {previewData.questions.map((q) => (
+                    <li key={q.id} className="rounded-xl border border-slate-200 bg-white p-2.5 dark:border-slate-700 dark:bg-slate-900">
+                      <span className="font-bold text-indigo-600 dark:text-indigo-400">Q{q.id} ({q.level}):</span>{" "}
+                      {q.text}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            )}
 
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3">

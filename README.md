@@ -45,6 +45,7 @@ Full-stack technical interview preparation and career intelligence platform buil
   - `GEMINI_API_KEY`, `GROQ_API_KEY`, and/or `OPENROUTER_API_KEY`
   - `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `FRONTEND_URL` (for password-reset emails)
 - **Frontend:** Copy `client/.env.example` → `client/.env.local`:
+  - `API_SERVER_URL=http://localhost:5000`
   - `NEXT_PUBLIC_API_URL=http://localhost:5000`
   - `NEXT_PUBLIC_SITE_URL=http://localhost:3000`
 

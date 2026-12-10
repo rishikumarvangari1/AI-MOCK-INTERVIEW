@@ -1,7 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  color-scheme: light;
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   --background: #F5F7FC;
   --foreground: #182238;
@@ -1337,4 +1340,49 @@ button {
   .avoid-break {
     break-inside: avoid;
   }
+}
+
+/* F64: 6 AA-checked Accent Colour Palettes */
+:root[data-accent="indigo"] { --primary: #4F46E5; --ring: #4F46E5; --accent: #4338CA; }
+:root[data-accent="blue"]   { --primary: #2563EB; --ring: #2563EB; --accent: #1D4ED8; }
+:root[data-accent="emerald"]{ --primary: #047857; --ring: #047857; --accent: #065F46; }
+:root[data-accent="teal"]   { --primary: #0F766E; --ring: #0F766E; --accent: #115E59; }
+:root[data-accent="amber"]  { --primary: #B45309; --ring: #B45309; --accent: #92400E; }
+:root[data-accent="rose"]   { --primary: #BE123C; --ring: #BE123C; --accent: #9F1239; }
+
+/* AI Advanced Neural Theme */
+:root[data-ai-theme="neural"] body {
+  background-image:
+    radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.08), transparent 38%),
+    radial-gradient(circle at 88% 15%, rgba(6, 182, 212, 0.08), transparent 36%);
+  background-attachment: fixed;
+}
+
+.dark[data-ai-theme="neural"] body,
+.dark[data-ai-theme="neural"] main {
+  background-color: #060914;
+  background-image:
+    radial-gradient(circle at 15% 12%, rgba(124, 58, 237, 0.16), transparent 42%),
+    radial-gradient(circle at 85% 18%, rgba(6, 182, 212, 0.13), transparent 38%),
+    radial-gradient(circle at 50% 90%, rgba(59, 130, 246, 0.08), transparent 45%);
+  background-attachment: fixed;
+}
+
+:root[data-ai-theme="neural"] section,
+:root[data-ai-theme="neural"] aside {
+  backdrop-filter: blur(10px);
+}
+
+.dark[data-ai-theme="neural"] section,
+.dark[data-ai-theme="neural"] aside {
+  border-color: rgba(99, 102, 241, 0.22);
+  box-shadow: 0 0 24px -10px rgba(56, 189, 248, 0.18);
+}
+
+:root[data-ai-theme="neural"] button:focus-visible,
+:root[data-ai-theme="neural"] a:focus-visible,
+:root[data-ai-theme="neural"] input:focus-visible,
+:root[data-ai-theme="neural"] textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }

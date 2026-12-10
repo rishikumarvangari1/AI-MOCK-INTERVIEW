@@ -8,8 +8,10 @@ const {
   createJob,
   updateJob,
   deleteJob,
+  searchJobs,
 } = require("../controllers/jobController");
 
+router.get("/search", authMiddleware, searchJobs);
 router.get("/", authMiddleware, listJobs);
 router.post("/", authMiddleware, createJob);
 router.patch("/:jobId", authMiddleware, validateObjectId("jobId"), updateJob);

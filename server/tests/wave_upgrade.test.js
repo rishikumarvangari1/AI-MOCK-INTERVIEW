@@ -26,7 +26,28 @@ describe("Wave A Upgrade — Forgot/Reset Password, Fallback Bank, Coding Interv
   const originals = {};
   const auditStore = [];
   const qBankStore = [];
+  const smtpEnvKeys = [
+    "SMTP_HOST",
+    "SMTP_USER",
+    "SMTP_PASSWORD",
+    "SMTP_FROM",
+  ];
+  const originalSmtpEnv = {};
   let mockUser;
+  const secondMockUser = {
+    _id: "507f1f77bcf86cd799439013",
+    name: "Sam",
+    email: "sam@example.com",
+    password: "hashed-sam-password",
+    role: "student",
+    resetPasswordTokenHash: null,
+    resetPasswordExpiresAt: null,
+    profile: {},
+    comparePassword: async (candidate) => candidate === "correct-password",
+    save: async function () {
+      return this;
+    },
+  };
 
   function makeChain(fn) {
     const c = {
@@ -42,6 +63,11 @@ describe("Wave A Upgrade — Forgot/Reset Password, Fallback Bank, Coding Interv
   }
 
   before(() => {
+    for (const key of smtpEnvKeys) {
+      originalSmtpEnv[key] = process.env[key];
+      process.env[key] = "";
+    }
+
     const app = createApp({ rateLimits: { generalMax: 500, authMax: 50 } });
     request = createTestClient(app);
 
@@ -89,11 +115,18 @@ describe("Wave A Upgrade — Forgot/Reset Password, Fallback Bank, Coding Interv
     User.findOne = (query) =>
       makeChain(() => {
         if (query.email === "rishi@example.com") return mockUser;
+        if (query.email === secondMockUser.email) return secondMockUser;
         if (
           query.resetPasswordTokenHash &&
           query.resetPasswordTokenHash === mockUser.resetPasswordTokenHash
         ) {
           return mockUser;
+        }
+        if (
+          query.resetPasswordTokenHash &&
+          query.resetPasswordTokenHash === secondMockUser.resetPasswordTokenHash
+        ) {
+          return secondMockUser;
         }
         return null;
       });
@@ -183,6 +216,10 @@ describe("Wave A Upgrade — Forgot/Reset Password, Fallback Bank, Coding Interv
     QuestionBankItem.find = originals.qbankFind;
     QuestionBankItem.findByIdAndDelete = originals.qbankDelete;
     setProviderOverride(null);
+    for (const key of smtpEnvKeys) {
+      if (originalSmtpEnv[key] === undefined) delete process.env[key];
+      else process.env[key] = originalSmtpEnv[key];
+    }
   });
 
   it("completes forgot-password and reset-password flow with hashed token", async () => {
@@ -196,6 +233,36 @@ describe("Wave A Upgrade — Forgot/Reset Password, Fallback Bank, Coding Interv
     assert.ok(forgotBody.devResetToken);
     assert.ok(mockUser.resetPasswordTokenHash);
 
+    const verify = await request("/api/auth/verify-reset-token", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token: forgotBody.devResetToken }),
+    });
+    const verifyBody = await verify.json();
+    assert.equal(verify.status, 200);
+    assert.deepEqual(verifyBody.account, {
+      name: "Rishi",
+      email: "rishi@example.com",
+    });
+
+    const invalidVerify = await request("/api/auth/verify-reset-token", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token: "invalid-reset-token-value" }),
+    });
+    assert.equal(invalidVerify.status, 400);
+
+    const weakReset = await request("/api/auth/reset-password", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        token: forgotBody.devResetToken,
+        password: "short1",
+      }),
+    });
+    assert.equal(weakReset.status, 400);
+    assert.equal(mockUser.resetPasswordTokenHash !== null, true);
+
     const reset = await request("/api/auth/reset-password", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -206,6 +273,74 @@ describe("Wave A Upgrade — Forgot/Reset Password, Fallback Bank, Coding Interv
     });
     assert.equal(reset.status, 200);
     assert.equal(mockUser.resetPasswordTokenHash, null);
+  });
+
+  it("authenticates a second registered account and rejects duplicate registration", async () => {
+    const login = await request("/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        email: "  SAM@example.com ",
+        password: "correct-password",
+      }),
+    });
+    const loginBody = await login.json();
+    assert.equal(login.status, 200);
+    assert.equal(loginBody.user.email, "sam@example.com");
+
+    const duplicate = await request("/api/auth/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: "Sam",
+        email: "SAM@example.com",
+        password: "correct-password",
+      }),
+    });
+    const duplicateBody = await duplicate.json();
+    assert.equal(duplicate.status, 409);
+    assert.equal(duplicateBody.code, "USER_EXISTS");
+  });
+
+  it("creates and consumes a reset token for the email that requested it", async () => {
+    const forgot = await request("/api/auth/forgot-password", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: "SAM@example.com" }),
+    });
+    const forgotBody = await forgot.json();
+
+    assert.equal(forgot.status, 200);
+    assert.ok(forgotBody.devResetToken);
+    assert.ok(secondMockUser.resetPasswordTokenHash);
+    assert.equal(mockUser.resetPasswordTokenHash, null);
+
+    const verify = await request("/api/auth/verify-reset-token", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token: forgotBody.devResetToken }),
+    });
+    const verifyBody = await verify.json();
+    assert.equal(verify.status, 200);
+    assert.deepEqual(verifyBody.account, {
+      name: "Sam",
+      email: "sam@example.com",
+    });
+
+    const reset = await request("/api/auth/reset-password", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        token: forgotBody.devResetToken,
+        password: "new-Sam-Password9",
+      }),
+    });
+    const resetBody = await reset.json();
+
+    assert.equal(reset.status, 200);
+    assert.equal(resetBody.success, true);
+    assert.equal(secondMockUser.password, "new-Sam-Password9");
+    assert.equal(secondMockUser.resetPasswordTokenHash, null);
   });
 
   it("falls back to labeled predefined coding question bank when AI provider is unavailable", async () => {

@@ -11,14 +11,21 @@ const activitySchema = new mongoose.Schema(
     type: {
       type: String,
       enum: [
+        "auth_register",
+        "auth_login",
+        "auth_logout",
+        "password_reset_request",
+        "password_reset_complete",
         "resume_upload",
         "resume_analyze",
         "jd_match",
         "interview_start",
         "interview_complete",
         "roadmap_update",
+        "lesson_complete",
         "job_tracked",
         "profile_update",
+        "settings_update",
       ],
       required: true,
     },
@@ -38,6 +45,16 @@ const activitySchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: "/dashboard",
+    },
+    ipHash: {
+      type: String,
+      default: "",
+      maxlength: 64,
+    },
+    userAgent: {
+      type: String,
+      default: "",
+      maxlength: 160,
     },
   },
   { timestamps: true }

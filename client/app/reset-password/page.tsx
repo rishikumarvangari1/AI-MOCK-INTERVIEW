@@ -1,43 +1,82 @@
-﻿"use client";
+"use client";
 
-import React, { Suspense, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import "../login/page.css";
 
 function ResetPasswordInner() {
   const params = useSearchParams();
-  const [token] = useState(params.get("token") || "");
-  const [email] = useState(params.get("email") || "");
+  const queryToken = params.get("token") || "";
+  const [manualToken, setManualToken] = useState<string | null>(null);
+  const token = manualToken ?? queryToken;
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [verifyingToken, setVerifyingToken] = useState(false);
+  const [account, setAccount] = useState<{ name: string; email: string } | null>(
+    null
+  );
+  const [tokenError, setTokenError] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const passwordHasMinimumLength = password.length >= 8;
+  const passwordHasLetter = /[a-z]/i.test(password);
+  const passwordHasNumber = /\d/.test(password);
+  const passwordIsStrong =
+    passwordHasMinimumLength && passwordHasLetter && passwordHasNumber;
+
+  const verifyResetToken = useCallback(async (value: string) => {
+    const resetToken = value.trim();
+    if (!resetToken) return;
+
+    setAccount(null);
+    setTokenError("");
+    setVerifyingToken(true);
+    try {
+      const result = await apiRequest<{
+        account: { name: string; email: string };
+      }>("/api/auth/verify-reset-token", {
+        method: "POST",
+        body: { token: resetToken },
+        skipAuth: true,
+      });
+      setAccount(result.account);
+    } catch (err) {
+      setTokenError(
+        err instanceof Error ? err.message : "Unable to verify reset token."
+      );
+    } finally {
+      setVerifyingToken(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!queryToken) return;
+    const timer = window.setTimeout(() => {
+      void verifyResetToken(queryToken);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [queryToken, verifyResetToken]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (loading) return;
-
     setError("");
     setSuccess("");
 
     if (!token.trim()) {
-      setError("Reset token is missing. Please request a new reset link.");
+      setError("Reset token is required.");
       return;
     }
-
-    if (!email.trim()) {
-      setError("Account email is missing. Please request a new reset link.");
+    if (!passwordIsStrong) {
+      setError("Use at least 8 characters, including a letter and a number.");
       return;
     }
-
-    if (password.length < 6) {
-      setError("New password must be at least 6 characters.");
-      return;
-    }
-
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
       return;
@@ -45,7 +84,6 @@ function ResetPasswordInner() {
 
     try {
       setLoading(true);
-
       const res = await apiRequest<{ message: string }>(
         "/api/auth/reset-password",
         {
@@ -54,7 +92,6 @@ function ResetPasswordInner() {
           skipAuth: true,
         }
       );
-
       setSuccess(res.message);
       setPassword("");
       setConfirmPassword("");
@@ -76,52 +113,125 @@ function ResetPasswordInner() {
 
         <div className="login-heading">
           <h1 id="reset-heading">Choose New Password</h1>
-          <p>Set a new password for your AI Mock Interview account.</p>
+          <p>
+            Your reset link includes a secure token. If it is not shown below,
+            paste the token from your email.
+          </p>
         </div>
 
         <form onSubmit={handleSubmit}>
           <div className="login-form-group">
-            <label htmlFor="reset-username">Account Email / Username</label>
+            <label htmlFor="reset-token">Reset Token</label>
             <input
-              id="reset-username"
-              name="username"
-              type="email"
-              value={email}
-              autoComplete="username"
-              readOnly
+              id="reset-token"
+              type="text"
+              value={token}
+              onChange={(e) => {
+                setManualToken(e.target.value);
+                setAccount(null);
+                setTokenError("");
+              }}
+              onBlur={() => {
+                if (token !== queryToken) void verifyResetToken(token);
+              }}
+              placeholder="Paste reset token"
               disabled={loading}
               required
             />
           </div>
 
+          {verifyingToken && (
+            <p role="status" className="mb-4 text-xs text-gray-600 dark:text-gray-300">
+              Verifying reset token...
+            </p>
+          )}
+
+          {account && (
+            <div
+              role="status"
+              className="mb-4 rounded-xl border border-blue-200 bg-blue-50 p-3 text-xs text-blue-900"
+            >
+              <p>Password reset for:</p>
+              <p className="mt-1 font-semibold">
+                {account.name} ({account.email})
+              </p>
+            </div>
+          )}
+
+          {tokenError && (
+            <div className="login-error" role="alert">
+              {tokenError}
+            </div>
+          )}
+
           <div className="login-form-group">
             <label htmlFor="reset-password">New Password</label>
-            <input
-              id="reset-password"
-              name="new-password"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
-              autoComplete="new-password"
-              disabled={loading}
-              required
-            />
+            <div className="password-wrapper">
+              <input
+                id="reset-password"
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="At least 8 characters"
+                autoComplete="new-password"
+                disabled={loading}
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? "Hide new password" : "Show new password"}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? (
+                  <EyeOff size={18} aria-hidden="true" />
+                ) : (
+                  <Eye size={18} aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            <ul
+              className="mt-2 space-y-1 text-xs text-gray-600 dark:text-gray-300"
+              aria-live="polite"
+            >
+              <li>{passwordHasMinimumLength ? "✓" : "•"} At least 8 characters</li>
+              <li>{passwordHasLetter ? "✓" : "•"} At least one letter</li>
+              <li>{passwordHasNumber ? "✓" : "•"} At least one number</li>
+            </ul>
           </div>
 
           <div className="login-form-group">
             <label htmlFor="reset-confirm">Confirm New Password</label>
-            <input
-              id="reset-confirm"
-              name="confirm-password"
-              type="password"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Re-enter new password"
-              autoComplete="new-password"
-              disabled={loading}
-              required
-            />
+            <div className="password-wrapper">
+              <input
+                id="reset-confirm"
+                type={showConfirmPassword ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Re-enter new password"
+                autoComplete="new-password"
+                disabled={loading}
+                required
+              />
+              <button
+                type="button"
+                className="password-toggle"
+                onClick={() => setShowConfirmPassword((visible) => !visible)}
+                aria-label={
+                  showConfirmPassword
+                    ? "Hide password confirmation"
+                    : "Show password confirmation"
+                }
+                aria-pressed={showConfirmPassword}
+              >
+                {showConfirmPassword ? (
+                  <EyeOff size={18} aria-hidden="true" />
+                ) : (
+                  <Eye size={18} aria-hidden="true" />
+                )}
+              </button>
+            </div>
           </div>
 
           {error && (

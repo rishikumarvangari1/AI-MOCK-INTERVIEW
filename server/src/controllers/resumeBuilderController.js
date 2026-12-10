@@ -115,7 +115,7 @@ exports.saveBuiltResume = async (req, res) => {
     };
 
     const draft = await BuiltResume.findOneAndUpdate({ userId }, payload, {
-      new: true,
+      returnDocument: "after",
       upsert: true,
       runValidators: true,
       setDefaultsOnInsert: true,

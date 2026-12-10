@@ -60,6 +60,19 @@ const userSchema = new mongoose.Schema(
       linkedinUrl: { type: String, trim: true, maxlength: 300, default: "" },
       githubUrl: { type: String, trim: true, maxlength: 300, default: "" },
       portfolioUrl: { type: String, trim: true, maxlength: 300, default: "" },
+      locale: { type: String, enum: ["en", "hi", "te"], default: "en" },
+      accentColor: {
+        type: String,
+        enum: ["indigo", "teal", "emerald", "rose", "amber", "slate"],
+        default: "indigo",
+      },
+      onboarding: {
+        goal: { type: String, trim: true, maxlength: 80, default: "" },
+        domains: { type: [String], default: [] },
+        weeklyHours: { type: String, trim: true, maxlength: 20, default: "" },
+        completedAt: { type: Date, default: null },
+        skippedAt: { type: Date, default: null },
+      },
     },
     preferences: {
       emailReminders: { type: Boolean, default: true },

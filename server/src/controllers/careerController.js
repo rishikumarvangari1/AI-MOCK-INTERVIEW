@@ -467,7 +467,7 @@ const generateCareerPlan = async (req, res) => {
         recommendations,
         roadmapMilestones,
       },
-      { new: true, upsert: true, setDefaultsOnInsert: true }
+      { returnDocument: "after", upsert: true, setDefaultsOnInsert: true }
     );
 
     return res.status(200).json({

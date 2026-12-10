@@ -8,12 +8,14 @@ const {
   updateConsent,
   exportMyData,
   deleteAccount,
+  getMyActivity,
 } = require("../controllers/profileController");
 
 router.get("/", authMiddleware, getProfile);
 router.patch("/", authMiddleware, updateProfile);
 router.patch("/consent", authMiddleware, updateConsent);
 router.get("/export", authMiddleware, exportMyData);
+router.get("/activity", authMiddleware, getMyActivity);
 router.delete("/", authMiddleware, deleteAccount);
 
 module.exports = router;

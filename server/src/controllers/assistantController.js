@@ -198,7 +198,7 @@ exports.chatWithAssistant = async (req, res) => {
       await AssistantConversation.findOneAndUpdate(
         { userId: user.id },
         { userId: user.id, messages: nextMessages },
-        { upsert: true, new: true, setDefaultsOnInsert: true }
+        { upsert: true, returnDocument: "after", setDefaultsOnInsert: true }
       );
     }
 

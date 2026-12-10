@@ -1,0 +1,131 @@
+const { describe, it } = require("node:test");
+const assert = require("node:assert/strict");
+const nodemailer = require("nodemailer");
+const {
+  buildResetPasswordUrl,
+  sendPasswordResetEmail,
+} = require("../src/services/emailService");
+
+describe("Password reset email delivery", () => {
+  it("sends the reset link to the account email passed for that request", async () => {
+    const envKeys = [
+      "SMTP_HOST",
+      "SMTP_PORT",
+      "SMTP_USER",
+      "SMTP_PASSWORD",
+      "SMTP_FROM",
+      "FRONTEND_URL",
+      "CLIENT_URL",
+    ];
+    const previousEnv = Object.fromEntries(
+      envKeys.map((key) => [key, process.env[key]])
+    );
+    const originalCreateTransport = nodemailer.createTransport;
+    let message;
+
+    try {
+      process.env.SMTP_HOST = "smtp.example.test";
+      process.env.SMTP_PORT = "587";
+      process.env.SMTP_USER = "sender@example.test";
+      process.env.SMTP_PASSWORD = "test-smtp-password";
+      process.env.SMTP_FROM = "sender@example.test";
+      process.env.FRONTEND_URL = "https://interview.example.test";
+      process.env.CLIENT_URL = "https://interview.example.test";
+      nodemailer.createTransport = () => ({
+        sendMail: async (mail) => {
+          message = mail;
+          return { accepted: [mail.to] };
+        },
+      });
+
+      const result = await sendPasswordResetEmail({
+        to: "another-user@example.com",
+        name: "Another User",
+        resetToken: "a1b2c3d4",
+      });
+
+      assert.equal(result.sent, true);
+      assert.equal(message.to, "another-user@example.com");
+      assert.equal(message.from.address, "sender@example.test");
+      assert.match(message.text, /https:\/\/interview\.example\.test\/reset-password\?token=a1b2c3d4/);
+      assert.match(message.html, /https:\/\/interview\.example\.test\/reset-password\?token=a1b2c3d4/);
+    } finally {
+      nodemailer.createTransport = originalCreateTransport;
+      for (const key of envKeys) {
+        if (previousEnv[key] === undefined) delete process.env[key];
+        else process.env[key] = previousEnv[key];
+      }
+    }
+  });
+
+  it("rejects a reset link that would point to localhost in production", () => {
+    const previousEnv = {
+      NODE_ENV: process.env.NODE_ENV,
+      FRONTEND_URL: process.env.FRONTEND_URL,
+      CLIENT_URL: process.env.CLIENT_URL,
+    };
+
+    try {
+      process.env.NODE_ENV = "production";
+      process.env.FRONTEND_URL = "http://localhost:3000";
+      process.env.CLIENT_URL = "http://localhost:3000";
+
+      assert.throws(
+        () => buildResetPasswordUrl("test-token"),
+        /FRONTEND_URL must be a valid HTTPS URL in production/
+      );
+    } finally {
+      for (const [key, value] of Object.entries(previousEnv)) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
+      }
+    }
+  });
+
+  it("does not report success when the SMTP server rejects the recipient", async () => {
+    const envKeys = [
+      "SMTP_HOST",
+      "SMTP_PORT",
+      "SMTP_USER",
+      "SMTP_PASSWORD",
+      "SMTP_FROM",
+      "FRONTEND_URL",
+      "CLIENT_URL",
+    ];
+    const previousEnv = Object.fromEntries(
+      envKeys.map((key) => [key, process.env[key]])
+    );
+    const originalCreateTransport = nodemailer.createTransport;
+
+    try {
+      process.env.SMTP_HOST = "smtp.example.test";
+      process.env.SMTP_PORT = "587";
+      process.env.SMTP_USER = "sender@example.test";
+      process.env.SMTP_PASSWORD = "test-smtp-password";
+      process.env.SMTP_FROM = "sender@example.test";
+      process.env.FRONTEND_URL = "https://interview.example.test";
+      process.env.CLIENT_URL = "https://interview.example.test";
+      nodemailer.createTransport = () => ({
+        sendMail: async () => ({
+          accepted: [],
+          rejected: ["another-user@example.com"],
+        }),
+      });
+
+      await assert.rejects(
+        sendPasswordResetEmail({
+          to: "another-user@example.com",
+          name: "Another User",
+          resetToken: "a1b2c3d4",
+        }),
+        /SMTP server did not accept the password reset recipient/
+      );
+    } finally {
+      nodemailer.createTransport = originalCreateTransport;
+      for (const key of envKeys) {
+        if (previousEnv[key] === undefined) delete process.env[key];
+        else process.env[key] = previousEnv[key];
+      }
+    }
+  });
+});

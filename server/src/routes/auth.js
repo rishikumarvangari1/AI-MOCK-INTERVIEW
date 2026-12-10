@@ -7,6 +7,7 @@ const {
   logout,
   getMe,
   forgotPassword,
+  verifyResetToken,
   resetPassword,
 } = require("../controllers/authController");
 
@@ -22,6 +23,7 @@ router.get("/", (_req, res) => {
       logout: "POST /api/auth/logout",
       me: "GET /api/auth/me",
       forgotPassword: "POST /api/auth/forgot-password",
+      verifyResetToken: "POST /api/auth/verify-reset-token",
       resetPassword: "POST /api/auth/reset-password",
     },
   });
@@ -31,6 +33,7 @@ router.post("/register", register);
 router.post("/login", login);
 router.post("/logout", logout);
 router.post("/forgot-password", forgotPassword);
+router.post("/verify-reset-token", verifyResetToken);
 router.post("/reset-password", resetPassword);
 router.get("/me", authMiddleware, getMe);
 

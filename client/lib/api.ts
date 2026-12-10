@@ -40,7 +40,7 @@ export async function apiRequest<T = Record<string, unknown>>(
 ): Promise<T> {
   const {
     body,
-    timeoutMs = 30_000,
+    timeoutMs = 60_000,
     skipAuth = false,
     headers: rawHeaders,
     ...rest
@@ -60,7 +60,9 @@ export async function apiRequest<T = Record<string, unknown>>(
 
   const url = path.startsWith("http")
     ? path
-    : `${API_BASE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+    : `${typeof window === "undefined" ? API_BASE_URL : ""}${
+        path.startsWith("/") ? path : `/${path}`
+      }`;
 
   let response: Response;
 
@@ -83,14 +85,19 @@ export async function apiRequest<T = Record<string, unknown>>(
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "TimeoutError") {
-      throw new ApiError("The request timed out. Please try again.", {
-        status: 408,
-        code: "REQUEST_TIMEOUT",
-      });
+      throw new ApiError(
+        "The server took too long to respond (if hosted on Render free tier, it may be waking up). Please wait a few seconds and try again.",
+        {
+          status: 408,
+          code: "REQUEST_TIMEOUT",
+        }
+      );
     }
 
+    const requestOrigin =
+      typeof window === "undefined" ? API_BASE_URL : window.location.origin;
     throw new ApiError(
-      "Unable to reach the server. Please check that the backend is running.",
+      `Unable to reach the server (${requestOrigin}). Please check your connection or wait a moment if the server is waking up.`,
       {
         status: 0,
         code: "NETWORK_ERROR",

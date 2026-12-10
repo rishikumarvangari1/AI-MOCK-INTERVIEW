@@ -4,6 +4,7 @@ import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/Authcontent";
+import AccentPalettePicker from "@/components/AccentPalettePicker";
 
 function SettingsWorkspace() {
   const { theme, setTheme } = useTheme();
@@ -56,6 +57,9 @@ function SettingsWorkspace() {
             </button>
           </div>
         </section>
+
+        {/* F64 Accent Colour Personalisation */}
+        <AccentPalettePicker />
 
         {/* Account & Security */}
         <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">

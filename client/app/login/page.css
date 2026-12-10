@@ -298,6 +298,36 @@
   }
 }
 
+/* DARK MODE */
+.dark .login-page {
+  background: linear-gradient(145deg, #080b16, #0f172a, #111827);
+}
+
+.dark .login-card {
+  background: rgba(21, 29, 51, 0.92);
+  border-color: rgba(148, 163, 184, 0.2);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+}
+
+.dark .login-heading h1 {
+  color: #f8fafc;
+}
+
+.dark .login-heading p,
+.dark .login-form-group label {
+  color: #cbd5e1;
+}
+
+.dark .login-form-group input {
+  background-color: #0f172a;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+.dark .login-form-group input::placeholder {
+  color: #64748b;
+}
+
 /* ACCESSIBILITY */
 
 @media (prefers-reduced-motion: reduce) {

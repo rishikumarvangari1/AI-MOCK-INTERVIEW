@@ -3,7 +3,7 @@
 ## Architecture Overview
 
 - **Frontend (`client/`):** Next.js 16 (React 19 + TypeScript + Tailwind CSS v4) — deploy on **Vercel**.
-- **Backend (`server/`):** Node.js 20+/24 + Express 5 — deploy on **Render** or **Railway**.
+- **Backend (`server/`):** Node.js 20.19+ + Express 5 — deploy on **Render** or **Railway**.
 - **Database:** Managed **MongoDB Atlas** (M0 free tier or M10+ dedicated cluster).
 
 ---
@@ -32,6 +32,7 @@
    - `SMTP_USER=...`
    - `SMTP_PASSWORD=...`
    - `SMTP_FROM=...`
+   - `SMTP_FROM_NAME=AI Mock Interview` (optional sender display name)
    - `FRONTEND_URL=https://your-frontend.vercel.app`
 4. Verify `GET https://<your-backend>/api/health` returns `"database": "Connected"` and `aiProviders` reflects configured providers.
 
@@ -44,9 +45,11 @@
    - **Install Command:** `npm ci`
    - **Build Command:** `npm run build`
 3. Set environment variables:
-   - `NEXT_PUBLIC_API_URL=https://<your-backend-domain>`
+   - `API_SERVER_URL=https://<your-backend-domain>` (Vercel proxies `/api/*` through the frontend origin so browser authentication does not depend on third-party cookies; the legacy `NEXT_PUBLIC_API_URL` is also accepted as a rewrite target)
    - `NEXT_PUBLIC_SITE_URL=https://<your-frontend-domain>`
 4. Deploy and update `CORS_ORIGIN` on the backend to include your exact Vercel production URL.
+
+The backend's `MONGO_URI` must point to the existing shared MongoDB database that contains the registered users. Do not use a local MongoDB or change the database name when deploying; separate database names have separate user records. `FRONTEND_URL` on the backend must be the Vercel site URL so reset links return to the correct app. SMTP credentials identify the sender; reset messages are sent to the email address of the matching registered account.
 
 ---
 

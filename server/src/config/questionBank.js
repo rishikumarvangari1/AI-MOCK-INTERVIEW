@@ -295,16 +295,220 @@ const CODING_PROBLEMS = [
       { input: "after put(3,3), get(2) -> -1 (evicted)", expected: "-1" },
     ],
   },
+  {
+    id: 4,
+    text: "Merge Sorted Arrays: Given two sorted integer arrays, return one sorted array containing every value from both inputs.",
+    level: "beginner",
+    topic: "Two Pointers & Arrays",
+    sampleInput: "a = [1, 4, 8], b = [2, 4, 9]",
+    sampleOutput: "[1, 2, 4, 4, 8, 9]",
+    testCases: [
+      { input: "a = [1, 4, 8], b = [2, 4, 9]", expected: "[1, 2, 4, 4, 8, 9]" },
+      { input: "a = [], b = [3]", expected: "[3]" },
+    ],
+  },
+  {
+    id: 5,
+    text: "First Non-Repeating Character: Return the index of the first character that occurs exactly once, or -1 if every character repeats.",
+    level: "beginner",
+    topic: "Hash Maps & Strings",
+    sampleInput: 's = "swiss"',
+    sampleOutput: "1",
+    testCases: [
+      { input: 's = "swiss"', expected: "1" },
+      { input: 's = "aabb"', expected: "-1" },
+    ],
+  },
+  {
+    id: 6,
+    text: "Rotate an Array: Rotate an integer array to the right by k positions in-place or with O(n) additional space. Handle k greater than the array length.",
+    level: "beginner",
+    topic: "Array Manipulation",
+    sampleInput: "nums = [1, 2, 3, 4, 5], k = 2",
+    sampleOutput: "[4, 5, 1, 2, 3]",
+    testCases: [
+      { input: "nums = [1, 2, 3, 4, 5], k = 2", expected: "[4, 5, 1, 2, 3]" },
+      { input: "nums = [1, 2], k = 5", expected: "[2, 1]" },
+    ],
+  },
+  {
+    id: 7,
+    text: "Longest Substring Without Repeats: Return the length of the longest substring containing no repeated characters.",
+    level: "intermediate",
+    topic: "Sliding Window",
+    sampleInput: 's = "abcabcbb"',
+    sampleOutput: "3",
+    testCases: [
+      { input: 's = "abcabcbb"', expected: "3" },
+      { input: 's = "bbbbb"', expected: "1" },
+    ],
+  },
+  {
+    id: 8,
+    text: "Group Anagrams: Group words that contain the same letters, ignoring character order. Return each word in exactly one group.",
+    level: "intermediate",
+    topic: "Hashing & String Normalization",
+    sampleInput: 'words = ["eat", "tea", "tan", "ate"]',
+    sampleOutput: '[["eat", "tea", "ate"], ["tan"]]',
+    testCases: [
+      { input: 'words = ["eat", "tea", "tan", "ate"]', expected: '[["eat", "tea", "ate"], ["tan"]]' },
+      { input: 'words = [""]', expected: '[[""]]' },
+    ],
+  },
+  {
+    id: 9,
+    text: "Binary Search Boundaries: In a sorted array, return the first index of target, or -1 when it is absent. The array may contain duplicates.",
+    level: "intermediate",
+    topic: "Binary Search & Invariants",
+    sampleInput: "nums = [1, 2, 2, 2, 5], target = 2",
+    sampleOutput: "1",
+    testCases: [
+      { input: "nums = [1, 2, 2, 2, 5], target = 2", expected: "1" },
+      { input: "nums = [1, 3, 5], target = 4", expected: "-1" },
+    ],
+  },
+  {
+    id: 10,
+    text: "Top K Frequent Values: Return the k most frequent integers. Explain how your approach handles ties and its time complexity.",
+    level: "intermediate",
+    topic: "Frequency Maps & Heaps",
+    sampleInput: "nums = [4, 4, 1, 1, 1, 2], k = 2",
+    sampleOutput: "[1, 4]",
+    testCases: [
+      { input: "nums = [4, 4, 1, 1, 1, 2], k = 2", expected: "[1, 4]" },
+      { input: "nums = [7], k = 1", expected: "[7]" },
+    ],
+  },
+  {
+    id: 11,
+    text: "Product Except Self: Return an array where each position is the product of every input value except the value at that position, without division.",
+    level: "intermediate",
+    topic: "Prefix and Suffix Products",
+    sampleInput: "nums = [1, 2, 3, 4]",
+    sampleOutput: "[24, 12, 8, 6]",
+    testCases: [
+      { input: "nums = [1, 2, 3, 4]", expected: "[24, 12, 8, 6]" },
+      { input: "nums = [-1, 1, 0, -3, 3]", expected: "[0, 0, 9, 0, 0]" },
+    ],
+  },
+  {
+    id: 12,
+    text: "Validate a Binary Search Tree: Determine whether every node satisfies strict lower and upper bounds, including across entire subtrees.",
+    level: "intermediate",
+    topic: "Trees & Invariant Checking",
+    sampleInput: "root = [5, 3, 7, 2, 4, 6, 8]",
+    sampleOutput: "true",
+    testCases: [
+      { input: "root = [5, 3, 7, 2, 4, 6, 8]", expected: "true" },
+      { input: "root = [5, 1, 6, null, null, 4, 7]", expected: "false" },
+    ],
+  },
+  {
+    id: 13,
+    text: "Shortest Grid Path: Given a grid of open cells and blocked cells, return the shortest number of four-directional moves from start to finish, or -1 if unreachable.",
+    level: "intermediate",
+    topic: "Breadth-First Search",
+    sampleInput: "grid = [[0,0,1],[1,0,0],[0,0,0]], start = [0,0], end = [2,2]",
+    sampleOutput: "4",
+    testCases: [
+      { input: "grid = [[0,0,1],[1,0,0],[0,0,0]], start = [0,0], end = [2,2]", expected: "4" },
+      { input: "grid = [[0,1],[1,0]], start = [0,0], end = [1,1]", expected: "-1" },
+    ],
+  },
+  {
+    id: 14,
+    text: "Course Ordering: Given courses and prerequisite pairs, return a valid completion order or an empty result if the prerequisites contain a cycle.",
+    level: "advanced",
+    topic: "Topological Sorting & Cycle Detection",
+    sampleInput: "courses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]",
+    sampleOutput: "[0, 1, 2, 3]",
+    testCases: [
+      { input: "courses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]", expected: "valid topological order" },
+      { input: "courses = 2, prerequisites = [[1,0],[0,1]]", expected: "[]" },
+    ],
+  },
+  {
+    id: 15,
+    text: "Merge Overlapping Intervals: Merge all intervals that overlap or touch, and return the result sorted by start.",
+    level: "advanced",
+    topic: "Sorting & Interval Algorithms",
+    sampleInput: "intervals = [[1,3],[2,6],[8,10],[10,12]]",
+    sampleOutput: "[[1,6],[8,12]]",
+    testCases: [
+      { input: "intervals = [[1,3],[2,6],[8,10],[10,12]]", expected: "[[1,6],[8,12]]" },
+      { input: "intervals = [[5,7]]", expected: "[[5,7]]" },
+    ],
+  },
+  {
+    id: 16,
+    text: "Serialize and Deserialize a Binary Tree: Design a reversible representation that preserves node values and tree shape, including missing children.",
+    level: "advanced",
+    topic: "Trees & Serialization",
+    sampleInput: "root = [1, 2, 3, null, null, 4, 5]",
+    sampleOutput: "deserialize(serialize(root)) has the same tree structure",
+    testCases: [
+      { input: "root = [1, 2, 3, null, null, 4, 5]", expected: "same tree after round trip" },
+      { input: "root = []", expected: "same empty tree after round trip" },
+    ],
+  },
+  {
+    id: 17,
+    text: "Median of Two Sorted Arrays: Find the median of two sorted arrays in O(log(min(m,n))) time and explain the partition invariant.",
+    level: "advanced",
+    topic: "Binary Search & Partitioning",
+    sampleInput: "a = [1, 3], b = [2]",
+    sampleOutput: "2",
+    testCases: [
+      { input: "a = [1, 3], b = [2]", expected: "2" },
+      { input: "a = [1, 2], b = [3, 4]", expected: "2.5" },
+    ],
+  },
+  {
+    id: 18,
+    text: "Word Break with Reconstruction: Determine whether a string can be segmented using a dictionary and return one valid segmentation when possible.",
+    level: "advanced",
+    topic: "Dynamic Programming & Reconstruction",
+    sampleInput: 'text = "interviewprep", words = ["interview", "prep"]',
+    sampleOutput: '["interview", "prep"]',
+    testCases: [
+      { input: 'text = "interviewprep", words = ["interview", "prep"]', expected: '["interview", "prep"]' },
+      { input: 'text = "catsandog", words = ["cats", "dog", "sand", "and", "cat"]', expected: "[]" },
+    ],
+  },
+  {
+    id: 19,
+    text: "Concurrent Request Deduplication: Design an async utility that coalesces simultaneous requests with the same key, shares the result, and clears failed entries so callers can retry.",
+    level: "advanced",
+    topic: "Concurrency & Promise Coordination",
+    sampleInput: "run('profile', loader) called by three callers before loader resolves",
+    sampleOutput: "loader runs once and all callers receive the same result",
+    testCases: [
+      { input: "three simultaneous calls with key 'profile'", expected: "one loader invocation; three equal results" },
+      { input: "first call rejects; next call retries", expected: "rejected entry is cleared and loader runs again" },
+    ],
+  },
+  {
+    id: 20,
+    text: "Rate Limiter with a Sliding Window: Implement a per-key request limit over a rolling time window and explain how you would bound memory use.",
+    level: "advanced",
+    topic: "Data Structures & API Reliability",
+    sampleInput: "limit = 3 requests per 10 seconds for one client",
+    sampleOutput: "fourth request in the window is rejected",
+    testCases: [
+      { input: "three requests inside the window", expected: "all three are allowed" },
+      { input: "fourth request inside the same window", expected: "rejected until an older request expires" },
+    ],
+  },
 ];
 
 function getLevelForPosition(index, total) {
-  if (total >= 10) {
+  if (total === 10) {
     if (index < 3) return "beginner";
     if (index < 6) return "intermediate";
     return "advanced";
   }
-  if (index === 0) return "beginner";
-  if (index < Math.ceil(total * 0.6)) return "intermediate";
+  if (index < Math.ceil(total / 3)) return "beginner";
+  if (index < Math.ceil((total * 2) / 3)) return "intermediate";
   return "advanced";
 }
 
@@ -412,6 +616,48 @@ function getFallbackQuestions(domainId, count = 10, interviewType = "technical",
       topic: topics[2] || "Real-World Scenarios",
       expectedConcepts: ["requirements", "constraints", "alternatives considered", "measurable outcome"],
       referenceAnswer: `Clearly state the problem context, technical constraints, alternatives evaluated, implementation decisions, and measurable outcome.`,
+    },
+    {
+      text: `How would you design a test strategy for a high-risk ${topics[0] || label} change, from fast unit checks through production validation?`,
+      level: "intermediate",
+      topic: topics[0] || "Testing & Reliability",
+      expectedConcepts: ["test pyramid", "regression coverage", "safe rollout"],
+    },
+    {
+      text: `A dependency used by ${label} is failing intermittently. How would you contain the impact, diagnose the cause, and recover safely?`,
+      level: "intermediate",
+      topic: topics[3] || "Reliability & Operations",
+      expectedConcepts: ["timeouts", "bounded retries", "circuit breaking", "observability"],
+    },
+    {
+      text: `Explain how you would evolve a ${label} data format or API without breaking older clients or stored records.`,
+      level: "advanced",
+      topic: topics[1] || "Compatibility & System Design",
+      expectedConcepts: ["versioning", "backward compatibility", "migration plan"],
+    },
+    {
+      text: `How would you measure whether a ${label} performance improvement is real, user-visible, and safe to keep?`,
+      level: "intermediate",
+      topic: topics[4] || "Performance & Measurement",
+      expectedConcepts: ["baseline", "representative metrics", "regression monitoring"],
+    },
+    {
+      text: `Describe how you would review a technically correct ${label} solution for accessibility, privacy, and operational risks before release.`,
+      level: "advanced",
+      topic: topics[5] || "Quality & Responsible Engineering",
+      expectedConcepts: ["accessibility", "privacy", "operational readiness"],
+    },
+    {
+      text: `Two reasonable ${label} designs have different cost, complexity, and reliability trade-offs. How would you decide and explain the decision to stakeholders?`,
+      level: "advanced",
+      topic: topics[2] || "Engineering Trade-offs",
+      expectedConcepts: ["decision criteria", "measurable constraints", "communication"],
+    },
+    {
+      text: `How would you investigate and safely correct a data-quality issue that has affected multiple ${label} workflows?`,
+      level: "advanced",
+      topic: topics[3] || "Data Integrity & Recovery",
+      expectedConcepts: ["scope assessment", "reconciliation", "prevention"],
     },
   ];
 

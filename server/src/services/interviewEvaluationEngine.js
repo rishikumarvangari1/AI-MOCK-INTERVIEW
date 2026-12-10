@@ -199,13 +199,13 @@ function computeIntegritySummary(events = []) {
 }
 
 function levelForQuestionPosition(index, total) {
-  if (total >= 10) {
+  if (total === 10) {
     if (index < 3) return "beginner";
     if (index < 6) return "intermediate";
     return "advanced";
   }
-  if (index === 0) return "beginner";
-  if (index < Math.ceil(total * 0.6)) return "intermediate";
+  if (index < Math.ceil(total / 3)) return "beginner";
+  if (index < Math.ceil((total * 2) / 3)) return "intermediate";
   return "advanced";
 }
 
@@ -221,13 +221,13 @@ async function generateInterviewQuestions({
   resumeSnippet = "",
   jobDescriptionSnippet = "",
 }) {
-  const safeCount = Math.min(10, Math.max(1, Number(questionCount) || 10));
+  const safeCount = Math.min(20, Math.max(1, Number(questionCount) || 10));
   const safeTopics = topics.length ? topics : [domainTitle, "Core Concepts", "Practical Scenarios"];
 
   const progressionGuide =
     safeCount === 10
       ? "Follow this exact progression: Q1-Q3 beginner fundamentals, Q4-Q6 intermediate engineering concepts, Q7-Q8 advanced architecture/internals, Q9-Q10 real-world practical scenarios and problem-solving."
-      : `Progress smoothly from beginner to advanced concepts across ${safeCount} distinct questions.`;
+      : `Progress smoothly from beginner to advanced concepts across ${safeCount} distinct questions, with roughly one-third at each difficulty level.`;
 
   const codingInstruction =
     interviewType === "coding"

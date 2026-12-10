@@ -1,6 +1,6 @@
 # REST API Reference
 
-Base URL (local development): `http://localhost:5001` (configurable via `PORT` in `server/.env` and `NEXT_PUBLIC_API_URL` in `client/.env.local`)
+Browser requests use the frontend-origin `/api` path and are proxied to the backend by Next.js. Set `API_SERVER_URL` in `client/.env.local` (default local backend: `http://localhost:5000`).
 
 All JSON error responses follow a consistent envelope:
 ```json
@@ -18,13 +18,14 @@ Protected routes require header: `Authorization: Bearer <jwt>`.
 
 ## Health & Domains
 - `GET /` — Service status text
-- `GET /api/health` — Database connection status, AI provider availability, timestamp
-- `GET /api/domains` — Canonical 22-domain catalog with topics and aliases
+- `GET /api/health` — Database connection status, SMTP configuration status, AI provider availability, timestamp
+- `GET /api/domains` — Canonical 50-domain catalog with topics and aliases
 
 ## Authentication (`/api/auth`)
 - `POST /api/auth/register` — `{ name, email, password }` → `201 { success, token, user }`
 - `POST /api/auth/login` — `{ email, password }` → `200 { success, token, user }`
-- `POST /api/auth/forgot-password` — `{ email }` → `200 { success, message }` (returns `devResetToken` in non-production when SMTP is unconfigured)
+- `POST /api/auth/forgot-password` — `{ email }` → `200 { success, message }` (returns `devResetToken` in non-production when SMTP is unconfigured). Reset mail is delivered to the matching registered account's email; unknown addresses receive the same generic response without a reset token.
+- `POST /api/auth/verify-reset-token` — `{ token }` → `200 { success, account: { name, email } }` for a valid, unexpired reset token; otherwise `400`.
 - `POST /api/auth/reset-password` — `{ token, password }` → `200 { success, message }`
 - `GET /api/auth/me` *(Auth)* — Current authenticated user
 
@@ -87,6 +88,20 @@ Protected routes require header: `Authorization: Bearer <jwt>`.
 - `POST /api/assistant/chat` *(Public or Auth)* — `{ message, pageContext }` → Context-aware platform guide & interview/resume mentor. Uses the signed-in user's real resume skills, domain recommendations, and recent interview history when authenticated; persists conversation history to `AssistantConversation`.
 - `GET /api/assistant/history` *(Auth)* — Returns persisted assistant messages for the authenticated user.
 - `DELETE /api/assistant/history` *(Auth)* — Clears the authenticated user's persisted assistant conversation history.
+
+## Part F Integrations (`/api/part-f`)
+- `POST /api/part-f/kb/index` *(Auth)* — Rebuild a persistent knowledge-base index from the user's latest 100 notes (up to 2,000 chunks).
+- `GET /api/part-f/kb/status` *(Auth)* — Return the indexed chunk count.
+- `POST /api/part-f/kb/ask` *(Auth)* — `{ question }` → Answer from the authenticated user's indexed notes with citations.
+- `DELETE /api/part-f/kb` *(Auth)* — Delete the authenticated user's knowledge-base index.
+- `GET /api/part-f/export` — Read-only export of the authenticated user's recent notes and job applications. Accepts a JWT or `X-API-Key`.
+- `POST /api/part-f/api-keys` *(Auth)* — Create a personal read-only key. The plaintext key is returned only once; only its hash is stored. Up to five keys are retained per account.
+- `GET /api/part-f/api-keys` *(Auth)* — List key labels, prefixes, and creation dates; never returns plaintext keys.
+- `DELETE /api/part-f/api-keys/:id` *(Auth)* — Revoke a personal key.
+- `POST /api/part-f/calendar/token` *(Auth)* — Create a private calendar feed token. The plaintext token is returned once and only its hash is stored; creating a new token replaces the previous one.
+- `GET /api/part-f/calendar/:token` — Serve the private ICS feed for a valid token.
+- `DELETE /api/part-f/calendar/token` *(Auth)* — Revoke the current feed token.
+- `GET /api/part-f/sandbox/items` & `POST /api/part-f/sandbox/items` *(Auth)* — List and create persisted sandbox items (retains the newest 20).
 
 ## Admin Console (`/api/admin` — Requires `role: "admin"`)
 - `GET /api/admin/overview` — Platform KPIs & AI provider status

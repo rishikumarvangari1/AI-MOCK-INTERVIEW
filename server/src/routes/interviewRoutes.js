@@ -3,6 +3,7 @@ const router = express.Router();
 
 const {
   startInterview,
+  previewInterviewQuestions,
   saveAnswers,
   submitAnswer,
   completeInterview,
@@ -38,6 +39,7 @@ router.get("/", (_req, res) => {
   });
 });
 
+router.post("/preview", authMiddleware, previewInterviewQuestions);
 router.post("/start", authMiddleware, startInterview);
 router.get("/history", authMiddleware, getInterviewHistory);
 router.get("/analytics", authMiddleware, getInterviewAnalytics);

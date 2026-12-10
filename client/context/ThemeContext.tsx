@@ -30,6 +30,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
           setThemeState("light");
           document.documentElement.classList.remove("dark");
         }
+        const savedAccent = window.localStorage.getItem("accent_palette") || "indigo";
+        const savedAiTheme = window.localStorage.getItem("ai_theme_style") || "neural";
+        document.documentElement.setAttribute("data-accent", savedAccent);
+        document.documentElement.setAttribute("data-ai-theme", savedAiTheme);
       } catch {
         // Ignore storage access errors in private/iframe modes
       }
