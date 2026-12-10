@@ -154,8 +154,16 @@ function createApp(options = {}) {
     });
   });
 
+  // Session reads happen on page navigation and are not credential attempts.
+  const authRouteLimiter = (req, res, next) => {
+    if (req.method === "GET" && req.path === "/me") {
+      return next();
+    }
+    return authLimiter(req, res, next);
+  };
+
   // Domain API routes
-  app.use("/api/auth", authLimiter, authRoutes);
+  app.use("/api/auth", authRouteLimiter, authRoutes);
   app.use("/api/profile", profileRoutes);
   app.use("/api/dashboard", dashboardRoutes);
   app.use("/api/interviews", interviewRoutes);

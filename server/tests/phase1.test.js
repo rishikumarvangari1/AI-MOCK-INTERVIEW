@@ -230,7 +230,7 @@ describe("Phase 1 — Express API Security, Routing & Error Contract Integration
   });
 
   it("validates auth inputs safely and enforces auth rate limiting", async () => {
-    // Request 1 (count=2 including malformed JSON above): invalid non-string password
+    // Invalid credential submissions still consume the auth-attempt budget.
     const r1 = await request("/api/auth/register", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -248,15 +248,22 @@ describe("Phase 1 — Express API Security, Routing & Error Contract Integration
     });
     assert.equal(r2.status, 400);
 
-    // Request 3 (count=4 > authMax=3): rate limited!
-    const r3 = await request("/api/auth/login", {
+    const r3 = await request("/api/auth/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: "A", email: "still-invalid", password: "password123" }),
+    });
+    assert.equal(r3.status, 400);
+
+    // Request 4 exceeds authMax=3 and is rejected before credential processing.
+    const r4 = await request("/api/auth/login", {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ email: "rishi@example.com", password: "password123" }),
     });
-    const b3 = await r3.json();
-    assert.equal(r3.status, 429);
-    assert.equal(b3.code, "RATE_LIMITED");
-    assert.ok(r3.headers.get("retry-after"));
+    const b4 = await r4.json();
+    assert.equal(r4.status, 429);
+    assert.equal(b4.code, "RATE_LIMITED");
+    assert.ok(r4.headers.get("retry-after"));
   });
 });
