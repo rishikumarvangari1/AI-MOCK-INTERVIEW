@@ -419,6 +419,7 @@ const deleteAccount = async (req, res) => {
     await Promise.all([
       Interview.deleteMany({ userId }),
       Resume.deleteMany({ userId }),
+      Activity.deleteMany({ userId }),
     ]);
 
     return res.status(200).json({
