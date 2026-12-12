@@ -122,6 +122,50 @@ describe("Password reset email delivery", () => {
     }
   });
 
+  it("falls back from SMTP port 587 to port 465", async () => {
+    const envKeys = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "FRONTEND_URL", "CLIENT_URL"];
+    const previousEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
+    const originalCreateTransport = nodemailer.createTransport;
+    const ports = [];
+
+    try {
+      process.env.SMTP_HOST = "smtp.example.test";
+      process.env.SMTP_PORT = "587";
+      process.env.SMTP_USER = "sender@example.test";
+      process.env.SMTP_PASSWORD = "test-smtp-password";
+      process.env.SMTP_FROM = "sender@example.test";
+      process.env.FRONTEND_URL = "https://interview.example.test";
+      nodemailer.createTransport = (options) => {
+        ports.push(options.port);
+        if (options.port === 587) {
+          return {
+            sendMail: async () => { throw new Error("Connection timeout"); },
+            close: () => {},
+          };
+        }
+        return {
+          sendMail: async (mail) => ({ accepted: [mail.to] }),
+          close: () => {},
+        };
+      };
+
+      const result = await sendPasswordResetEmail({
+        to: "another-user@example.com",
+        name: "Another User",
+        resetToken: "fallback-token",
+      });
+
+      assert.equal(result.sent, true);
+      assert.deepEqual(ports, [587, 465]);
+    } finally {
+      nodemailer.createTransport = originalCreateTransport;
+      for (const key of envKeys) {
+        if (previousEnv[key] === undefined) delete process.env[key];
+        else process.env[key] = previousEnv[key];
+      }
+    }
+  });
+
   it("does not report success when the SMTP server rejects the recipient", async () => {
     const envKeys = [
       "SMTP_HOST",

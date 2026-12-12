@@ -54,6 +54,32 @@ function createTransporter(config) {
   });
 }
 
+function getSmtpPortCandidates(config) {
+  const configured = Number(config.smtpPort);
+  if (configured === 465) return [465, 587];
+  return [configured || 587, 465];
+}
+
+async function sendWithSmtpFallback(config, mail) {
+  let lastError;
+
+  for (const port of getSmtpPortCandidates(config)) {
+    const transporter = createTransporter({ ...config, smtpPort: port });
+    try {
+      const info = await transporter.sendMail(mail);
+      return info;
+    } catch (error) {
+      lastError = error;
+    } finally {
+      if (typeof transporter.close === "function") {
+        transporter.close();
+      }
+    }
+  }
+
+  throw lastError || new Error("SMTP delivery failed.");
+}
+
 function isRecipientAccepted(info, recipient) {
   const expected = recipient.trim().toLowerCase();
   return (
@@ -85,12 +111,10 @@ async function sendPasswordResetEmail({ to, name, resetToken, frontendUrl }) {
     return { sent: false, reason: "SMTP_NOT_CONFIGURED" };
   }
 
-  const transporter = createTransporter(config);
-
   const resetUrl = buildResetPasswordUrl(resetToken, frontendUrl);
   const safeName = typeof name === "string" && name.trim() ? name.trim() : "there";
 
-  const info = await transporter.sendMail({
+  const info = await sendWithSmtpFallback(config, {
     from: getFromAddress(config),
     to,
     subject: "Reset your AI Mock Interview password",
@@ -130,10 +154,9 @@ async function sendPasswordResetConfirmationEmail({ to, name }) {
     return { sent: false, reason: "SMTP_NOT_CONFIGURED" };
   }
 
-  const transporter = createTransporter(config);
   const safeName = typeof name === "string" && name.trim() ? name.trim() : "there";
 
-  const info = await transporter.sendMail({
+  const info = await sendWithSmtpFallback(config, {
     from: getFromAddress(config),
     to,
     subject: "Your AI Mock Interview password was updated",
