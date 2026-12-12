@@ -15,6 +15,43 @@ const ALLOWED_MIME_TYPES = new Set([
   "application/octet-stream", // Some browsers send generic octet-stream for .docx/.pdf; magic bytes verify real format
 ]);
 
+async function extractPdfText(buffer) {
+  try {
+    const result = await pdfParse(buffer);
+    if (String(result?.text || "").trim().length >= 30) {
+      return result.text;
+    }
+  } catch {
+    // Try the alternate Node-compatible PDF renderer below.
+  }
+
+  let loadingTask;
+  try {
+    const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+    loadingTask = pdfjs.getDocument({
+      data: new Uint8Array(buffer),
+      useSystemFonts: true,
+      disableWorker: true,
+    });
+    const document = await loadingTask.promise;
+    const pages = [];
+
+    for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+      const page = await document.getPage(pageNumber);
+      const content = await page.getTextContent();
+      pages.push(content.items.map((item) => String(item.str || "")).join(" "));
+      page.cleanup();
+    }
+
+    await document.destroy();
+    return pages.join("\n").trim();
+  } finally {
+    if (loadingTask?.destroy) {
+      await loadingTask.destroy().catch(() => {});
+    }
+  }
+}
+
 const SKILL_DICTIONARY = [
   "JavaScript",
   "TypeScript",
@@ -215,8 +252,7 @@ async function extractResumeText(file) {
   let text = "";
   try {
     if (ext === ".pdf") {
-      const result = await pdfParse(file.buffer);
-      text = result.text || "";
+      text = await extractPdfText(file.buffer);
     } else if (ext === ".docx") {
       const result = await mammoth.extractRawText({ buffer: file.buffer });
       text = result.value || "";

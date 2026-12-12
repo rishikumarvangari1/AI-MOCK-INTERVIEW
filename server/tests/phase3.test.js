@@ -11,6 +11,7 @@ const { createTestClient } = require("./helpers/httpTestClient");
 const { setProviderOverride } = require("../src/services/aiService");
 const {
   validateUploadedFile,
+  extractResumeText,
   parseResumeStructure,
   buildBaselineAtsReport,
   computeKeywordMatch,
@@ -75,6 +76,40 @@ describe("Phase 3 — Resume Security, Parsing, ATS, JD Match & Version Compare 
     assert.equal(safe.safeName, "my_resume_.txt");
     assert.equal(safe.ext, ".txt");
     assert.ok(safe.fileHash.length === 64);
+  });
+
+  it("extracts text from a valid text-based PDF resume", async () => {
+    const stream = "BT /F1 12 Tf 72 720 Td (Jane Doe) Tj 0 -20 Td (Full Stack Developer) Tj 0 -20 Td (Skills: JavaScript, React, Node.js, PostgreSQL) Tj 0 -20 Td (Experience: Built REST APIs and responsive applications.) Tj ET";
+    const objects = [
+      "<< /Type /Catalog /Pages 2 0 R >>",
+      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+      "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+      `<< /Length ${Buffer.byteLength(stream)} >>\nstream\n${stream}\nendstream`,
+    ];
+    let pdf = "%PDF-1.4\n";
+    const offsets = [0];
+    for (let index = 0; index < objects.length; index += 1) {
+      offsets.push(Buffer.byteLength(pdf));
+      pdf += `${index + 1} 0 obj\n${objects[index]}\nendobj\n`;
+    }
+    const xref = Buffer.byteLength(pdf);
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let index = 1; index <= objects.length; index += 1) {
+      pdf += `${String(offsets[index]).padStart(10, "0")} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+
+    const text = await extractResumeText({
+      originalname: "resume.pdf",
+      mimetype: "application/pdf",
+      size: Buffer.byteLength(pdf),
+      buffer: Buffer.from(pdf),
+    });
+
+    assert.match(text, /Jane Doe/);
+    assert.match(text, /Full Stack Developer/);
+    assert.match(text, /JavaScript/);
   });
 
   it("parses resume structure, skills, bullets, quantified impact, and builds baseline ATS score", () => {
