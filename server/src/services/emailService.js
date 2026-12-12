@@ -13,8 +13,9 @@ function isSmtpConfigured(config = getConfig()) {
   );
 }
 
-function buildResetPasswordUrl(rawToken) {
-  const { frontendUrl } = getConfig();
+function buildResetPasswordUrl(rawToken, frontendUrlOverride) {
+  const config = getConfig();
+  const frontendUrl = String(frontendUrlOverride || config.frontendUrl || "").replace(/\/+$/, "");
   if (process.env.NODE_ENV === "production") {
     let parsedUrl;
     try {
@@ -77,7 +78,7 @@ function getFromAddress(config) {
   };
 }
 
-async function sendPasswordResetEmail({ to, name, resetToken }) {
+async function sendPasswordResetEmail({ to, name, resetToken, frontendUrl }) {
   const config = getConfig();
 
   if (!isSmtpConfigured(config)) {
@@ -86,7 +87,7 @@ async function sendPasswordResetEmail({ to, name, resetToken }) {
 
   const transporter = createTransporter(config);
 
-  const resetUrl = buildResetPasswordUrl(resetToken);
+  const resetUrl = buildResetPasswordUrl(resetToken, frontendUrl);
   const safeName = typeof name === "string" && name.trim() ? name.trim() : "there";
 
   const info = await transporter.sendMail({

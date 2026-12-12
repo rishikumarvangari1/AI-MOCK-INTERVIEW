@@ -58,6 +58,46 @@ describe("Password reset email delivery", () => {
     }
   });
 
+  it("uses an allowed production frontend override in the reset link", async () => {
+    const envKeys = ["SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "SMTP_FROM", "FRONTEND_URL", "CLIENT_URL", "NODE_ENV"];
+    const previousEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
+    const originalCreateTransport = nodemailer.createTransport;
+    let message;
+
+    try {
+      process.env.NODE_ENV = "production";
+      process.env.SMTP_HOST = "smtp.example.test";
+      process.env.SMTP_PORT = "587";
+      process.env.SMTP_USER = "sender@example.test";
+      process.env.SMTP_PASSWORD = "test-smtp-password";
+      process.env.SMTP_FROM = "sender@example.test";
+      process.env.FRONTEND_URL = "http://localhost:3000";
+      process.env.CLIENT_URL = "http://localhost:3000";
+      nodemailer.createTransport = () => ({
+        sendMail: async (mail) => {
+          message = mail;
+          return { accepted: [mail.to] };
+        },
+      });
+
+      const result = await sendPasswordResetEmail({
+        to: "another-user@example.com",
+        name: "Another User",
+        resetToken: "override-token",
+        frontendUrl: "https://ai-mock-interview-lilac-omega.vercel.app",
+      });
+
+      assert.equal(result.sent, true);
+      assert.match(message.text, /https:\/\/ai-mock-interview-lilac-omega\.vercel\.app\/reset-password\?token=override-token/);
+    } finally {
+      nodemailer.createTransport = originalCreateTransport;
+      for (const key of envKeys) {
+        if (previousEnv[key] === undefined) delete process.env[key];
+        else process.env[key] = previousEnv[key];
+      }
+    }
+  });
+
   it("rejects a reset link that would point to localhost in production", () => {
     const previousEnv = {
       NODE_ENV: process.env.NODE_ENV,

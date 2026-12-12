@@ -10,6 +10,27 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const AUTH_COOKIE_NAME = "auth_token";
 const AUTH_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
+function getVerifiedFrontendUrl(req) {
+  const config = getConfig();
+  const origin = typeof req?.headers?.origin === "string"
+    ? req.headers.origin.trim().replace(/\/+$/, "")
+    : "";
+
+  if (origin) {
+    try {
+      const parsed = new URL(origin);
+      if (
+        (!config.isProduction || parsed.protocol === "https:") &&
+        config.corsOrigins.includes(origin)
+      ) {
+        return origin;
+      }
+    } catch {}
+  }
+
+  return config.frontendUrl;
+}
+
 function getAuthCookieOptions() {
   const { isProduction } = getConfig();
   return {
@@ -342,6 +363,7 @@ const forgotPassword = async (req, res) => {
           to: user.email,
           name: user.name,
           resetToken: rawToken,
+          frontendUrl: getVerifiedFrontendUrl(req),
         });
         emailDelivered = Boolean(emailResult?.sent);
       } catch (emailErr) {
