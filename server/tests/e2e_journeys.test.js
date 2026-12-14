@@ -214,4 +214,88 @@ describe("End-to-End User Journeys (MongoMemoryServer)", () => {
     assert.equal(detailRes.status, 200);
     assert.equal(detailBody.interview.isComplete, true);
   });
+
+  it("JOURNEY 5: Forgot password -> Reset password -> Login with new password", async () => {
+    const forgotRes = await request("/api/auth/forgot-password", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email: "journey-a@example.com" }),
+    });
+    const forgotBody = await forgotRes.json();
+    assert.equal(forgotRes.status, 200);
+    assert.ok(forgotBody.devResetToken);
+
+    const resetRes = await request("/api/auth/reset-password", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        token: forgotBody.devResetToken,
+        password: "NewJourneyPass456!",
+      }),
+    });
+    assert.equal(resetRes.status, 200);
+
+    const loginRes = await request("/api/auth/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        email: "journey-a@example.com",
+        password: "NewJourneyPass456!",
+      }),
+    });
+    const loginBody = await loginRes.json();
+    assert.equal(loginRes.status, 200);
+    assert.ok(loginBody.token);
+    userAToken = loginBody.token;
+  });
+
+  it("JOURNEY 6: Logout -> Attempt to access protected route -> Verify denied", async () => {
+    const logoutRes = await request("/api/auth/logout", { method: "POST" });
+    assert.equal(logoutRes.status, 200);
+
+    const deniedRes = await request("/api/dashboard/summary");
+    assert.equal(deniedRes.status, 401);
+  });
+
+  it("JOURNEY 7: Another user cannot access User A's private interview or resume", async () => {
+    const regB = await request("/api/auth/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: "Journey User B",
+        email: "journey-b@example.com",
+        password: "PasswordB123!",
+      }),
+    });
+    const regBBody = await regB.json();
+    assert.equal(regB.status, 201);
+
+    const crossRes = await request(`/api/interviews/${userAInterviewId}`, {
+      headers: { authorization: `Bearer ${regBBody.token}` },
+    });
+    assert.ok(crossRes.status === 403 || crossRes.status === 404);
+  });
+
+  it("JOURNEY 8: Simulate AI provider outage -> Verify graceful fallback_bank recovery", async () => {
+    setProviderOverride(async () => {
+      throw new Error("Simulated Gemini/Groq/OpenRouter outage");
+    });
+
+    const res = await request("/api/interviews/start", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${userAToken}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        domain: "python",
+        difficulty: "intermediate",
+        questionCount: 5,
+      }),
+    });
+    const body = await res.json();
+    assert.equal(res.status, 201);
+    assert.equal(body.interview.questionSource, "fallback_bank");
+    assert.equal(body.interview.questions.length, 5);
+  });
 });
