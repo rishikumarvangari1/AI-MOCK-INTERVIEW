@@ -173,6 +173,21 @@ describe("Phase 1 — Express API Security, Routing & Error Contract Integration
     assert.ok(res.headers.get("ratelimit-limit"));
   });
 
+  it("sets Strict-Transport-Security header when NODE_ENV is production", async () => {
+    const prevEnv = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+    try {
+      const res = await request("/api/health");
+      assert.equal(res.status, 200);
+      assert.equal(
+        res.headers.get("strict-transport-security"),
+        "max-age=31536000; includeSubDomains"
+      );
+    } finally {
+      process.env.NODE_ENV = prevEnv;
+    }
+  });
+
   it("GET /api/domains serves the canonical 50-domain catalog", async () => {
     const res = await request("/api/domains");
     const body = await res.json();
