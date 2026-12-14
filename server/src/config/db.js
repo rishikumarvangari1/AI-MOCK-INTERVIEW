@@ -75,7 +75,18 @@ const connectDB = async () => {
   try {
     await mongoose.connect(uri, {
       serverSelectionTimeoutMS: isProd ? 10000 : 5000,
+      connectTimeoutMS: isProd ? 10000 : 5000,
+      socketTimeoutMS: 45000,
+      maxPoolSize: 10,
+      minPoolSize: 1,
     });
+
+    if (mongoose.connection.name === "test") {
+      logger.warn("mongodb_default_test_database", {
+        database: mongoose.connection.name,
+        message: "Connected to 'test' database; append a dedicated database name in MONGO_URI if unintended.",
+      });
+    }
 
     logger.info("mongodb_connected", {
       database: mongoose.connection.name,
