@@ -112,6 +112,8 @@ describe("Phase 1 — Config, Domains, Logger & AI Abstraction Unit Tests", () =
     assert.deepEqual(extractJson(wrapped), { ok: true, nested: { a: 1 } });
 
     assert.throws(() => extractJson("no json here"), (err) => err instanceof AIError);
+    assert.throws(() => extractJson(""), (err) => err instanceof AIError && err.code === "AI_EMPTY_RESPONSE");
+    assert.deepEqual(extractJson("Items: [1, 2, 3]"), [1, 2, 3]);
   });
 
   it("askAI retries transient errors and askAIJson parses structured responses", async () => {
