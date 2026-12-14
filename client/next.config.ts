@@ -24,9 +24,10 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     if (!apiServerUrl) {
-      throw new Error(
-        "Set API_SERVER_URL in the Vercel project to the deployed backend URL."
+      console.warn(
+        "[next.config.ts] API_SERVER_URL / NEXT_PUBLIC_API_URL is unset; skipping /api rewrite."
       );
+      return [];
     }
 
     return [
