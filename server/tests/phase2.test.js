@@ -309,4 +309,13 @@ describe("Phase 2 — Profile, Consent & Dashboard API Integration Tests", () =>
     assert.equal(body.stats.averageScore, 78);
     assert.equal(body.recentInterviews.length, 1);
   });
+
+  it("buildDashboardSummary returns clean empty-state defaults with zero interviews or resumes", () => {
+    const empty = buildDashboardSummary({ user: null, interviews: [], resumes: [] });
+    assert.equal(empty.stats.totalInterviews, 0);
+    assert.equal(empty.stats.averageScore, null);
+    assert.equal(empty.stats.bestScore, null);
+    assert.equal(empty.stats.readinessScore, 0);
+    assert.deepEqual(empty.recentInterviews, []);
+  });
 });
