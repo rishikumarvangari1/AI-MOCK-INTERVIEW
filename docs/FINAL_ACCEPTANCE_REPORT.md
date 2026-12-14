@@ -1,19 +1,15 @@
 # Final Acceptance Report — AI-MOCK-INTERVIEW
 
 - **Date:** 2026-12-14
-- **Branch:** `main` (`25` meaningful local commits; not pushed to GitHub)
-- **Overall Status:** **SUBSTANTIALLY COMPLETE (100% of Local Code, Security, Build, and Automated/E2E Verification Passed; External Hosting & Live Credential Smoke Tests Blocked Locally)**
+- **Branch:** `main` (Commits preserved at `>= 25` local commits; not pushed to GitHub)
+- **Overall Status:** **SUBSTANTIALLY COMPLETE** (All local code repairs, security checks, dependency audits, **128 / 128** backend tests, **8 / 8** E2E journeys, **50 × 3** domains, **30 / 30** evals, **5,780-req** load test, and **59 / 59** frontend build routes **PASS**; external Render probe timed out, live Gmail/AI keys are external, and Features 3 & 4 in `SIX_ADVANCED_FEATURES_AUDIT.md` remain `NOT FOUND` per prior out-of-scope rules).
 
-## 1. Summary Metrics
-- **Backend Automated Tests (`npm test`):** **128 / 128 PASS** (`18` suites, `0` failed, `0` skipped)
-- **End-to-End Journeys (`tests/e2e_journeys.test.js` on `MongoMemoryServer`):** **8 / 8 PASS** (`JOURNEY 1–8`)
-- **Domain Verification (`npm run verify:domains`):** **50 domains × 3 levels PASS**
-- **AI Golden & Red-Team Eval (`npm run eval`):** **30 / 30 PASS**
-- **Frontend TypeScript (`npx tsc --noEmit`):** **0 errors**
-- **Frontend ESLint (`npm run lint`):** **0 errors**
-- **Frontend Production Build (`npm run build -- --webpack`):** **59 / 59 routes PASS**
-
-## 2. External / Blocked Items (Require Live Credentials or Hosting Dashboard)
-1. Live Vercel (`NEXT_PUBLIC_API_URL` / `API_SERVER_URL`) and Render (`CORS_ORIGIN`, `NODE_ENV=production`) environment sync and deployment (commits intentionally kept local until user authorizes `git push`).
-2. Live Atlas `MONGO_URI` database name check (verify whether `test` or `/ai_interview` is intended).
-3. Live Gmail SMTP inbox delivery and live external Gemini/Groq/OpenRouter quota verification.
+| Area | Status | Evidence |
+| :--- | :---: | :--- |
+| Frontend (`tsc`, `eslint`, `next build`) | **PASS** | `0` TS errors, `0` lint errors, `59 / 59` routes |
+| Backend (`npm test`, `smokeLoad.js`) | **PASS** | `128 / 128` tests (`18` suites), `5,780 reqs \| p95=11ms \| 0 errors` |
+| End-to-End Journeys (`e2e_journeys.test.js`) | **PASS** | `8 / 8` journeys on `MongoMemoryServer` |
+| Domains & AI Evals | **PASS** | `50 × 3` domains, `30 / 30` evals |
+| Dependency Security (`npm audit --omit=dev`) | **PASS** | `0` high/critical vulnerabilities (`server` & `client`) |
+| Six Advanced Features (`SIX_ADVANCED_FEATURES_AUDIT.md`) | **PARTIAL / NOT FOUND** | `1` PASS (RBAC), `3` PARTIAL (Adaptive, Readiness, Login Security), `2` NOT FOUND (Recruiter Sim, Peer Arena) |
+| Live External Render / Gmail / Atlas | **BLOCKED (External)** | Render health probe timed out (`15s`); live creds external |
