@@ -7,7 +7,7 @@ process.env.JWT_SECRET = "test-jwt-secret-key-at-least-32-chars-long";
 
 const { createApp } = require("../src/app");
 const { createTestClient } = require("./helpers/httpTestClient");
-const { validateConfig } = require("../src/config/env");
+const { validateConfig, extractMongoDatabaseName } = require("../src/config/env");
 const { DOMAINS, resolveDomain } = require("../src/config/domains");
 const { sanitizeValue } = require("../src/utils/logger");
 const {
@@ -33,6 +33,22 @@ describe("Phase 1 — Config, Domains, Logger & AI Abstraction Unit Tests", () =
     } finally {
       process.env.MONGO_URI = prevUri;
       process.env.JWT_SECRET = prevSecret;
+    }
+  });
+
+  it("extractMongoDatabaseName detects explicit vs missing database names in MONGO_URI", () => {
+    assert.equal(extractMongoDatabaseName("mongodb+srv://u:p@cluster.mongodb.net/ai_interview?retryWrites=true"), "ai_interview");
+    assert.equal(extractMongoDatabaseName("mongodb+srv://u:p@cluster.mongodb.net/?retryWrites=true"), "");
+    assert.equal(extractMongoDatabaseName("mongodb+srv://u:p@cluster.mongodb.net"), "");
+
+    const prevUri = process.env.MONGO_URI;
+    try {
+      process.env.MONGO_URI = "mongodb+srv://realuser:realpass@cluster.mongodb.net/?retryWrites=true";
+      const result = validateConfig({ requireDatabase: true });
+      assert.equal(result.valid, true);
+      assert.ok(result.warnings.some((w) => w.includes("default to 'test'")));
+    } finally {
+      process.env.MONGO_URI = prevUri;
     }
   });
 

@@ -130,6 +130,10 @@ function validateConfig(options = {}) {
       errors.push(
         "MONGO_URI in server/.env still contains placeholder tokens (<...>). Replace them with your actual MongoDB credentials and host."
       );
+    } else if (!extractMongoDatabaseName(config.mongoUri)) {
+      warnings.push(
+        "MONGO_URI does not specify an explicit database name before '?'; MongoDB will default to 'test'."
+      );
     }
   }
 
@@ -193,10 +197,21 @@ function validateConfig(options = {}) {
   };
 }
 
+function extractMongoDatabaseName(uri) {
+  if (!uri || typeof uri !== "string") return "";
+  const cleaned = uri.trim();
+  const schemeIdx = cleaned.indexOf("://");
+  const afterScheme = schemeIdx >= 0 ? cleaned.slice(schemeIdx + 3) : cleaned;
+  const slashIdx = afterScheme.indexOf("/");
+  if (slashIdx === -1) return "";
+  return afterScheme.slice(slashIdx + 1).split("?")[0].trim();
+}
+
 module.exports = {
   getConfig,
   validateConfig,
   parseCorsOrigins,
   isPlaceholderValue,
   isWeakJwtSecret,
+  extractMongoDatabaseName,
 };
