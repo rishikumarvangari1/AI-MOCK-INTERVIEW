@@ -33,4 +33,30 @@ describe("Authentication session rate limiting", () => {
     assert.equal(first.status, 400);
     assert.equal(second.status, 429);
   });
+
+  it("rejects mismatched confirmPassword on register and clears auth cookie on logout", async () => {
+    const app = createApp({
+      rateLimits: { windowMs: 60_000, generalMax: 100, authMax: 30 },
+    });
+    const request = createTestClient(app);
+
+    const mismatchRes = await request("/api/auth/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        name: "Test User",
+        email: "mismatch@example.com",
+        password: "Password123!",
+        confirmPassword: "DifferentPassword123!",
+      }),
+    });
+    assert.equal(mismatchRes.status, 400);
+
+    const logoutRes = await request("/api/auth/logout", {
+      method: "POST",
+    });
+    assert.equal(logoutRes.status, 200);
+    const setCookie = logoutRes.headers.get("set-cookie") || "";
+    assert.ok(setCookie.includes("auth_token=;"));
+  });
 });
