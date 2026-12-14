@@ -291,4 +291,17 @@ describe("Phase 4 — Interview Engine Unit & End-to-End Integration Tests", () 
     });
     assert.equal(delRes.status, 200);
   });
+
+  it("buildStructuredReport handles empty evaluations without NaN scores", () => {
+    const emptyReport = buildStructuredReport({
+      domain: "Backend Developer",
+      questions: [],
+      answers: [],
+      evaluations: [],
+      score: 0,
+    });
+    assert.equal(emptyReport.overallScore, 0);
+    assert.ok(Array.isArray(emptyReport.topics));
+    assert.ok(Array.isArray(emptyReport.roadmap));
+  });
 });
