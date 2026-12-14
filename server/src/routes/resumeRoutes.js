@@ -21,9 +21,15 @@ const {
 const storage = multer.memoryStorage();
 
 const fileFilter = (_req, file, callback) => {
+  const originalName = typeof file?.originalname === "string" ? file.originalname : "";
+  if (!originalName || /[\0/\\]/.test(originalName) || originalName.includes("..")) {
+    callback(new Error("Invalid filename."));
+    return;
+  }
+
   const allowedExtensions = [".pdf", ".docx", ".txt"];
-  const dotIdx = file.originalname.lastIndexOf(".");
-  const extension = dotIdx !== -1 ? file.originalname.slice(dotIdx).toLowerCase() : "";
+  const dotIdx = originalName.lastIndexOf(".");
+  const extension = dotIdx !== -1 ? originalName.slice(dotIdx).toLowerCase() : "";
 
   if (allowedExtensions.includes(extension)) {
     callback(null, true);
