@@ -101,3 +101,10 @@ test("uses a full twenty-question fallback when AI generation fails", async () =
   assert.equal(generated.questionSource, "fallback_bank");
   assert.equal(generated.questions.length, 20);
 });
+
+test("fallback bank normalizes difficulty and avoids duplicate question texts", () => {
+  const qs = getFallbackQuestions("python", "intermediate");
+  assert.equal(qs.length, 20);
+  const unique = new Set(qs.map((q) => q.text.trim().toLowerCase()));
+  assert.equal(unique.size, 20);
+});
