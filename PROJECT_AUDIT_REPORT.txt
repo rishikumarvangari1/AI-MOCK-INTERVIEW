@@ -1,0 +1,165 @@
+================================================================================
+AI MOCK INTERVIEW — COMPLETE END-TO-END PROJECT AUDIT REPORT
+================================================================================
+Audit Date: 2026-12-04
+Project Root: AI-MOCK-INTERVIEW-main/
+
+--------------------------------------------------------------------------------
+1. ENVIRONMENT VARIABLE AUDIT & .env vs .env.example COMPARISON
+--------------------------------------------------------------------------------
+- Critical Issue Discovered & Fixed:
+  - Previously, real credentials (JWT_SECRET, MONGO_URI, GEMINI_API_KEY, GROQ_API_KEY,
+    OPENROUTER_API_KEY, SMTP_HOST, SMTP_USER, SMTP_PASSWORD, SMTP_FROM) had been
+    placed directly inside root `.env.example` (which is explicitly unignored by
+    `.gitignore` via `!.env.example`), while `server/.env` had empty AI/SMTP keys
+    and a local `MONGO_URI`.
+  - Fix Applied: All real credentials were safely migrated from `.env.example` into
+    `server/.env` (excluded by `.gitignore`), and `.env.example` was restored to
+    safe placeholder values matching `server/.env.example`.
+
+- Variable Status (values redacted):
+  [server/.env]
+    PORT                  : SET (5000)
+    NODE_ENV              : SET (development) [Use NODE_ENV=production on Render]
+    JWT_SECRET            : SET (64 chars, strong random)
+    CLIENT_URL            : SET (http://localhost:3000)
+    FRONTEND_URL          : SET (http://localhost:3000)
+    CORS_ORIGIN           : SET (http://localhost:3000,http://127.0.0.1:3000)
+    MONGO_URI             : SET (mongodb+srv:// Atlas URI, no explicit DB name in path)
+    AI_PROVIDER_PRIMARY   : SET (gemini)
+    GEMINI_API_KEY        : SET (53 chars)
+    GEMINI_MODEL          : SET (gemini-flash-lite-latest)
+    GROQ_API_KEY          : SET (56 chars)
+    GROQ_MODEL            : SET (openai/gpt-oss-20b)
+    OPENROUTER_API_KEY    : SET (73 chars)
+    OPENROUTER_MODEL      : SET (liquid/lfm-3-1.7b:free)
+    SMTP_HOST             : SET (smtp.gmail.com)
+    SMTP_PORT             : SET (587)
+    SMTP_USER             : SET (28 chars)
+    SMTP_PASSWORD         : SET (19 chars)
+    SMTP_FROM             : SET (28 chars)
+
+  [client/.env.local] & [client/.env.example]
+    NEXT_PUBLIC_API_URL   : SET (http://localhost:5000)
+    NEXT_PUBLIC_SITE_URL  : SET (http://localhost:3000)
+
+- .gitignore Verification:
+  - Excludes `.env`, `.env.*`, `node_modules/`, `.next/`, `out/`, `.vercel/`,
+    `dist/`, `build/`, `coverage/`, `*.tsbuildinfo`, `*.log`.
+  - Explicitly allows `!.env.example`.
+
+--------------------------------------------------------------------------------
+2. MONGODB ATLAS AUDIT
+--------------------------------------------------------------------------------
+- Status: PASSED (Connected)
+- URI Format: `mongodb+srv://` (valid Atlas SRV format)
+- Live Connectivity Test: `mongoose.connect()` succeeded against MongoDB Atlas.
+- Connected Database Name: `test` (Note: `MONGO_URI` does not include a database
+  name in the URI path before `?`, so Mongoose defaults to `test`. Recommended:
+  add `/ai_interview` before `?` if a dedicated database name is desired.)
+- Production Safety: In `NODE_ENV=production`, `server/src/config/db.js` throws
+  on missing/placeholder/unreachable `MONGO_URI` and never falls back to local DB.
+
+--------------------------------------------------------------------------------
+3. GEMINI, GROQ, AND OPENROUTER AUDIT
+--------------------------------------------------------------------------------
+- Gemini API: PASSED (Live test returned "PONG" via `gemini.service.js`).
+- Groq API: PASSED (Live test returned "PONG" via `groq.service.js`).
+- OpenRouter API:
+  - Initial Live Test: FAILED (`AI_EMPTY_RESPONSE` 502) because `liquid/lfm-3-1.7b:free`
+    and `nvidia/nemotron-3.5-lightning:free` are reasoning models that returned
+    `content: null` with short `max_tokens`, and `openrouter.service.js` did not
+    fall back to remaining candidate models on status `502`.
+  - Fix Applied: Updated `server/src/services/ai/openrouter.service.js` to fall
+    back to the next candidate model (`meta-llama/llama-3.3-70b-instruct`,
+    `openrouter/auto`) when `content` is empty (`502`).
+  - Retest Result: PASSED (Live test returned "PONG").
+- Fallback Cascade: `ai-provider.service.js` retries transient 429/5xx errors and
+  cascades across Gemini -> Groq -> OpenRouter.
+
+--------------------------------------------------------------------------------
+4. GMAIL SMTP AUDIT
+--------------------------------------------------------------------------------
+- Status: PASSED (Handshake Verified; live email send not executed per safety rules)
+- Configuration: `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `secure=false` (STARTTLS),
+  Gmail App Password configured in `SMTP_PASSWORD`.
+- Live `transporter.verify()`: PASSED (TLS + SMTP authentication succeeded).
+- Password Reset Security:
+  - Cryptographically random 32-byte tokens (`crypto.randomBytes(32)`).
+  - Stored as SHA-256 hash (`resetPasswordTokenHash`) with 30-minute expiry.
+  - Single-use invalidation (`resetPasswordTokenHash = null`, `resetPasswordExpiresAt = null`).
+  - Non-enumerating responses; `devResetToken` never exposed in production.
+
+--------------------------------------------------------------------------------
+5. AUTHENTICATION AND SECURITY AUDIT
+--------------------------------------------------------------------------------
+- Status: PASSED
+- Weak/placeholder JWT secrets rejected by `isWeakJwtSecret()` in `server/src/config/env.js`.
+- Production requires `JWT_SECRET` >= 32 characters.
+- Passwords hashed with `bcryptjs` (cost factor 10) in `User.js`; never returned in APIs.
+- Frontend migrated from `localStorage` JWTs to `HttpOnly` `auth_token` cookies
+  with `credentials: "include"`, `POST /api/auth/logout`, CORS allowlist + credentials,
+  and CSRF origin validation for cookie-authenticated mutating requests.
+- Logger redacts sensitive keys (`password`, `secret`, `token`, `authorization`,
+  `cookie`, `apiKey`, `mongo_uri`, `smtp_user`, `smtp_password`, `resumeText`).
+
+--------------------------------------------------------------------------------
+6. FRONTEND AUDIT
+--------------------------------------------------------------------------------
+- Status: PASSED
+- `npx tsc --noEmit`: PASSED (0 errors)
+- `npm run lint`: PASSED (0 errors, 0 warnings)
+- `npm run build -- --webpack`: PASSED (25/25 static routes built)
+- All API calls routed through `client/lib/api.ts` using `NEXT_PUBLIC_API_URL`
+  with `credentials: "include"` and `X-Requested-With`.
+
+--------------------------------------------------------------------------------
+7. BACKEND AUDIT
+--------------------------------------------------------------------------------
+- Status: PASSED
+- Entry point (`server/src/index.js`), Express app (`server/src/app.js`),
+  controllers, routes, models, AI services, email service, and security middleware
+  verified.
+- Backend Test Suite (`npm test`): 44/44 tests PASSED across 11 suites.
+
+--------------------------------------------------------------------------------
+8. VERCEL & RENDER DEPLOYMENT READINESS
+--------------------------------------------------------------------------------
+- Vercel (Frontend `client/`):
+  - Build: `npm run build` (or `npm run build -- --webpack`), Install: `npm ci`.
+  - Required env vars in Vercel: `NEXT_PUBLIC_API_URL=https://<render-backend>`,
+    `NEXT_PUBLIC_SITE_URL=https://<vercel-frontend>`.
+- Render (Backend `server/`):
+  - Build: `npm ci`, Start: `npm start`, Health Check: `/api/health`.
+  - Required env vars in Render: `NODE_ENV=production`, `PORT`, `JWT_SECRET`,
+    `MONGO_URI`, `CORS_ORIGIN=https://<vercel-frontend>`, `CLIENT_URL`,
+    `FRONTEND_URL`, `AI_PROVIDER_PRIMARY`, `GEMINI_API_KEY`, `GROQ_API_KEY`,
+    `OPENROUTER_API_KEY`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`,
+    `SMTP_FROM`.
+- Note: External Vercel/Render hosting environments are not live-tested from local.
+
+--------------------------------------------------------------------------------
+9. DISCOVERED & FIXED ERRORS SUMMARY
+--------------------------------------------------------------------------------
+1. Real credentials saved in `.env.example` -> Migrated to `server/.env` and
+   restored `.env.example` to safe placeholders.
+2. OpenRouter `AI_EMPTY_RESPONSE` on reasoning models -> Updated `openrouter.service.js`
+   to fall back across candidate models on `502` empty content.
+
+--------------------------------------------------------------------------------
+10. TESTS EXECUTED & ACTUAL RESULTS
+--------------------------------------------------------------------------------
+- Env Comparison & Redaction Audit : PASSED
+- MongoDB Atlas Live Connectivity  : PASSED (connected to DB `test`)
+- Gemini Live API Test             : PASSED ("PONG")
+- Groq Live API Test               : PASSED ("PONG")
+- OpenRouter Live API Test         : PASSED ("PONG" after fallback fix)
+- Gmail SMTP `verify()` Handshake  : PASSED (no real email sent)
+- Backend `npm test`               : PASSED (44/44 tests, 11 suites, 0 failures)
+- Frontend `npx tsc --noEmit`      : PASSED (0 errors)
+- Frontend `npm run lint`          : PASSED (0 errors)
+- Frontend `npm run build -- --webpack` : PASSED (25/25 routes)
+- Live Email Delivery              : NOT TESTED (mocked/handshake verified only;
+                                     real email not sent without authorization)
+- Live Vercel/Render Deployment    : NOT TESTED (external hosting platforms)
+================================================================================

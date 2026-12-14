@@ -1,0 +1,24 @@
+openapi: 3.0.3
+info:
+  title: AI Mock Interview API
+  version: 2.0.0
+  description: Core and extended endpoints for AI-MOCK-INTERVIEW.
+paths:
+  /api/health:
+    get:
+      summary: Health, DB status, AI provider flags, and feature flags
+  /api/domains:
+    get:
+      summary: Canonical 50-domain catalog
+  /api/auth/register:
+    post:
+      summary: Register user (sets HttpOnly auth cookie)
+  /api/auth/login:
+    post:
+      summary: Login user (sets HttpOnly auth cookie)
+  /api/part-f/ats-simulate:
+    post:
+      summary: Honest ATS resume parser simulation
+  /api/part-g/portability-export:
+    get:
+      summary: Full JSON export of user's own data
