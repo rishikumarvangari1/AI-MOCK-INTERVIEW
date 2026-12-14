@@ -27,3 +27,5 @@ server/.env
 client/.env
 
 *.bak
+
+*.bak
