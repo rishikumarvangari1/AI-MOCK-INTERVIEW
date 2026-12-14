@@ -446,5 +446,18 @@ describe("Phase 3 — Resume Analyzer API End-to-End Integration Tests", () => {
     const rwBody = await rwRes.json();
     assert.equal(rwRes.status, 200);
     assert.equal(rwBody.rewrite.bulletRewrites.length, 1);
+
+    const traversalForm = new FormData();
+    traversalForm.append(
+      "resume",
+      new Blob(["React Node.js Resume"], { type: "text/plain" }),
+      "../../evil.txt"
+    );
+    const traversalRes = await request("/api/resume/upload", {
+      method: "POST",
+      headers: { authorization: `Bearer ${token}` },
+      body: traversalForm,
+    });
+    assert.equal(traversalRes.status, 400);
   });
 });
