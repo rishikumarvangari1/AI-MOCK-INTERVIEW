@@ -488,6 +488,13 @@ describe("Wave A Upgrade — Forgot/Reset Password, Fallback Bank, Coding Interv
     assert.equal(body.interviewTrend.length, 1);
     assert.equal(body.resumeQualityHistory.length, 1);
     assert.equal(body.jobMatches.length, 1);
+
+    const badRangeRes = await request("/api/analytics/overview?range=invalid_range", {
+      headers: { authorization: `Bearer ${studentToken}` },
+    });
+    assert.equal(badRangeRes.status, 200);
+    const badRangeBody = await badRangeRes.json();
+    assert.equal(badRangeBody.summary.completedInterviews, 1);
   });
 
   it("manages admin question bank and records audit logs", async () => {
