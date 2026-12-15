@@ -105,6 +105,14 @@ async function callOpenRouter({
 
       return text;
     } catch (err) {
+      if (err?.name === "TimeoutError" || err?.name === "AbortError") {
+        const timeoutErr = new Error("OpenRouter request timed out.");
+        timeoutErr.code = "AI_TIMEOUT";
+        timeoutErr.provider = "openrouter";
+        timeoutErr.statusCode = 504;
+        timeoutErr.retryable = true;
+        throw timeoutErr;
+      }
       lastError = err;
       if (err.statusCode && err.statusCode !== 404 && err.statusCode !== 502) {
         throw err;

@@ -14,6 +14,7 @@ async function callGemini({
   maxTokens = 4000,
   temperature = 0.3,
   timeoutMs = 60000,
+  jsonMode = false,
 }) {
   const apiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (!apiKey || isPlaceholderValue(apiKey)) {
@@ -40,6 +41,7 @@ async function callGemini({
     generationConfig: {
       temperature,
       maxOutputTokens: maxTokens,
+      ...(jsonMode ? { responseMimeType: "application/json" } : {}),
     },
   };
 
@@ -106,6 +108,14 @@ async function callGemini({
 
       return text;
     } catch (err) {
+      if (err?.name === "TimeoutError" || err?.name === "AbortError") {
+        const timeoutErr = new Error("Gemini request timed out.");
+        timeoutErr.code = "AI_TIMEOUT";
+        timeoutErr.provider = "gemini";
+        timeoutErr.statusCode = 504;
+        timeoutErr.retryable = true;
+        throw timeoutErr;
+      }
       lastError = err;
       if (err.statusCode && err.statusCode !== 404 && err.statusCode !== 503) {
         throw err;

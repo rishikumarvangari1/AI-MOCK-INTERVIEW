@@ -73,6 +73,9 @@ async function callGroq({
 
       return text;
     } catch (error) {
+      if (error?.code === "AI_EMPTY_RESPONSE") {
+        throw error;
+      }
       const status = Number(error?.status || error?.statusCode || 500);
       const msg = error?.message || "Groq request failed.";
 

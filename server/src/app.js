@@ -32,6 +32,8 @@ const partDRoutes = require("./routes/partDRoutes");
 const partFRoutes = require("./routes/partFRoutes");
 const partGRoutes = require("./routes/partGRoutes");
 const partHRoutes = require("./routes/partHRoutes");
+const recruiterRoutes = require("./routes/recruiterRoutes");
+const challengeRoutes = require("./routes/challengeRoutes");
 
 function createApp(options = {}) {
   const config = getConfig();
@@ -189,6 +191,8 @@ function createApp(options = {}) {
   app.use("/api/part-f", partFRoutes);
   app.use("/api/part-g", partGRoutes);
   app.use("/api/part-h", partHRoutes);
+  app.use("/api/recruiter", recruiterRoutes);
+  app.use("/api/challenges", challengeRoutes);
 
   // Structured 404 & global error handler
   app.use(notFoundHandler);
