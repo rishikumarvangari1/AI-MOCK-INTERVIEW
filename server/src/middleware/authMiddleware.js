@@ -1,4 +1,6 @@
 const jwt = require("jsonwebtoken");
+const mongoose = require("mongoose");
+const User = require("../models/User");
 const { isWeakJwtSecret } = require("../config/env");
 
 function extractCookieToken(cookieHeader, cookieName = "auth_token") {
@@ -19,7 +21,7 @@ function extractCookieToken(cookieHeader, cookieName = "auth_token") {
   return "";
 }
 
-const authMiddleware = (req, res, next) => {
+const authMiddleware = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
     let token = "";
@@ -50,13 +52,33 @@ const authMiddleware = (req, res, next) => {
       });
     }
 
-    const decoded = jwt.verify(token, secret);
+    const decoded = jwt.verify(token, secret, { algorithms: ["HS256"] });
     const userId = String(decoded.id);
+    let resolvedRole = decoded.role || "student";
+
+    if (
+      mongoose.connection.readyState === 1 &&
+      decoded.tv !== undefined &&
+      mongoose.isValidObjectId(userId)
+    ) {
+      const dbUser = await User.findById(userId).select("tokenVersion role").lean();
+      if (!dbUser || (dbUser.tokenVersion || 0) !== Number(decoded.tv)) {
+        return res.status(401).json({
+          success: false,
+          code: "TOKEN_REVOKED",
+          message: "Session has been invalidated. Please sign in again.",
+          requestId: req.requestId,
+        });
+      }
+      if (dbUser.role) {
+        resolvedRole = dbUser.role;
+      }
+    }
 
     req.user = {
       id: userId,
       _id: userId,
-      role: decoded.role || "student",
+      role: resolvedRole,
     };
 
     return next();

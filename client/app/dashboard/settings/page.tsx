@@ -1,14 +1,53 @@
 "use client";
 
+import { FormEvent, useState } from "react";
 import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/Authcontent";
 import AccentPalettePicker from "@/components/AccentPalettePicker";
+import { apiRequest } from "@/lib/api";
 
 function SettingsWorkspace() {
   const { theme, setTheme } = useTheme();
   const { user, logout } = useAuth();
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmNewPassword, setConfirmNewPassword] = useState("");
+  const [changingPassword, setChangingPassword] = useState(false);
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordSuccess, setPasswordSuccess] = useState("");
+
+  async function handleChangePassword(e: FormEvent) {
+    e.preventDefault();
+    setPasswordError("");
+    setPasswordSuccess("");
+    if (newPassword !== confirmNewPassword) {
+      setPasswordError("New passwords do not match.");
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      const res = await apiRequest<{ message?: string }>("/api/auth/change-password", {
+        method: "POST",
+        body: {
+          currentPassword,
+          newPassword,
+          confirmNewPassword,
+        },
+      });
+      setPasswordSuccess(res.message || "Password updated successfully.");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmNewPassword("");
+    } catch (err) {
+      setPasswordError(
+        err instanceof Error ? err.message : "Unable to update password."
+      );
+    } finally {
+      setChangingPassword(false);
+    }
+  }
 
   return (
     <main className="min-h-screen bg-gray-50 pb-16 pt-8 text-gray-900">
@@ -89,6 +128,66 @@ function SettingsWorkspace() {
               🚪 Sign Out
             </button>
           </div>
+
+          <form
+            onSubmit={handleChangePassword}
+            className="mt-6 space-y-3 border-t border-gray-100 pt-5"
+          >
+            <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700">
+              Change Password
+            </h3>
+            {passwordError && (
+              <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                {passwordError}
+              </p>
+            )}
+            {passwordSuccess && (
+              <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700">
+                {passwordSuccess}
+              </p>
+            )}
+            <div className="grid gap-3 sm:grid-cols-3">
+              <input
+                type="password"
+                aria-label="Current password"
+                required
+                minLength={6}
+                placeholder="Current password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                className="rounded-xl border border-gray-200 px-3 py-2 text-xs outline-none focus:border-blue-500"
+              />
+              <input
+                type="password"
+                aria-label="New password"
+                required
+                minLength={6}
+                maxLength={128}
+                placeholder="New password (6+ chars)"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className="rounded-xl border border-gray-200 px-3 py-2 text-xs outline-none focus:border-blue-500"
+              />
+              <input
+                type="password"
+                aria-label="Confirm new password"
+                required
+                minLength={6}
+                maxLength={128}
+                placeholder="Confirm new password"
+                value={confirmNewPassword}
+                onChange={(e) => setConfirmNewPassword(e.target.value)}
+                className="rounded-xl border border-gray-200 px-3 py-2 text-xs outline-none focus:border-blue-500"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={changingPassword}
+              className="rounded-full bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700 disabled:opacity-50"
+            >
+              {changingPassword ? "Updating..." : "Update Password"}
+            </button>
+          </form>
         </section>
       </div>
     </main>

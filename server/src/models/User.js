@@ -29,6 +29,10 @@ const userSchema = new mongoose.Schema(
       enum: ["student", "admin"],
       default: "student",
     },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
     resetPasswordTokenHash: {
       type: String,
       default: null,

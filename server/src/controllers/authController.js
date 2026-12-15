@@ -1,4 +1,5 @@
 const crypto = require("node:crypto");
+const mongoose = require("mongoose");
 const User = require("../models/User");
 const jwt = require("jsonwebtoken");
 const logger = require("../utils/logger");
@@ -63,14 +64,14 @@ function clearAuthCookie(res) {
   });
 }
 
-const generateToken = (userId, role = "student") => {
+const generateToken = (userId, role = "student", tokenVersion = 0) => {
   const secret = (process.env.JWT_SECRET || "").trim();
   const isProd = process.env.NODE_ENV === "production";
   if (isWeakJwtSecret(secret, isProd)) {
     throw new Error("JWT_SECRET is missing, weak, or uses a placeholder value.");
   }
   return jwt.sign(
-    { id: String(userId), role },
+    { id: String(userId), role, tv: Number.isFinite(Number(tokenVersion)) ? Number(tokenVersion) : 0 },
     secret,
     { expiresIn: "7d" }
   );
@@ -242,7 +243,11 @@ const register = async (req, res) => {
       password,
     });
 
-    const token = generateToken(user._id.toString(), user.role || "student");
+    const token = generateToken(
+      user._id.toString(),
+      user.role || "student",
+      user.tokenVersion || 0
+    );
     setAuthCookie(res, token);
     void recordActivity({
       userId: user._id,
@@ -325,7 +330,11 @@ const login = async (req, res) => {
       });
     }
 
-    const token = generateToken(user._id.toString(), user.role || "student");
+    const token = generateToken(
+      user._id.toString(),
+      user.role || "student",
+      user.tokenVersion || 0
+    );
     setAuthCookie(res, token);
     void recordActivity({
       userId: user._id,
@@ -357,7 +366,30 @@ const login = async (req, res) => {
 };
 
 // LOGOUT USER
-const logout = async (_req, res) => {
+const logout = async (req, res) => {
+  try {
+    const authHeader = req?.headers?.authorization;
+    let rawToken =
+      authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+    if (!rawToken && typeof req?.headers?.cookie === "string") {
+      const pair = req.headers.cookie
+        .split(";")
+        .map((c) => c.trim())
+        .find((c) => c.startsWith("auth_token="));
+      if (pair) {
+        rawToken = decodeURIComponent(pair.slice("auth_token=".length).trim());
+      }
+    }
+    const secret = (process.env.JWT_SECRET || "").trim();
+    if (rawToken && secret && mongoose.connection.readyState === 1) {
+      const decoded = jwt.verify(rawToken, secret, { algorithms: ["HS256"] });
+      if (decoded?.id && mongoose.isValidObjectId(decoded.id)) {
+        await User.updateOne({ _id: decoded.id }, { $inc: { tokenVersion: 1 } }).catch(() => null);
+      }
+    }
+  } catch {
+    // Clearing auth cookie still succeeds even if token was already expired/invalid
+  }
   clearAuthCookie(res);
   return res.status(200).json({
     success: true,
@@ -672,6 +704,7 @@ const resetPassword = async (req, res) => {
     user.resetPasswordOtpHash = null;
     user.resetPasswordOtpExpiresAt = null;
     user.resetPasswordOtpAttempts = 0;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
 
     void sendPasswordResetConfirmationEmail({
@@ -709,11 +742,110 @@ const resetPassword = async (req, res) => {
   }
 };
 
+// CHANGE PASSWORD (AUTHENTICATED)
+const changePassword = async (req, res) => {
+  try {
+    const body = req.body && typeof req.body === "object" ? req.body : {};
+    const { currentPassword, newPassword, confirmNewPassword } = body;
+
+    if (typeof currentPassword !== "string" || typeof newPassword !== "string") {
+      return res.status(400).json({
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "Current password and new password are required",
+      });
+    }
+
+    if (!newPassword.trim() || newPassword.length < 6 || newPassword.length > 128) {
+      return res.status(400).json({
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "New password must be between 6 and 128 characters",
+      });
+    }
+
+    if (confirmNewPassword !== undefined && confirmNewPassword !== newPassword) {
+      return res.status(400).json({
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "New passwords do not match",
+      });
+    }
+
+    if (currentPassword === newPassword) {
+      return res.status(400).json({
+        success: false,
+        code: "VALIDATION_ERROR",
+        message: "New password must be different from your current password",
+      });
+    }
+
+    const user = await User.findById(req.user.id).select("+password");
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        code: "USER_NOT_FOUND",
+        message: "Account not found",
+      });
+    }
+
+    const matches = await user.comparePassword(currentPassword);
+    if (!matches) {
+      return res.status(401).json({
+        success: false,
+        code: "INVALID_CURRENT_PASSWORD",
+        message: "Current password is incorrect",
+      });
+    }
+
+    user.password = newPassword;
+    user.resetPasswordTokenHash = null;
+    user.resetPasswordExpiresAt = null;
+    user.resetPasswordOtpHash = null;
+    user.resetPasswordOtpExpiresAt = null;
+    user.resetPasswordOtpAttempts = 0;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
+    await user.save();
+
+    const token = generateToken(
+      user._id.toString(),
+      user.role || "student",
+      user.tokenVersion
+    );
+    setAuthCookie(res, token);
+    void recordActivity({
+      userId: user._id,
+      type: "auth_password_changed",
+      title: "Password updated",
+      detail: "Changed account password from workspace settings",
+      href: "/dashboard/settings",
+      req,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Password updated successfully",
+      token,
+    });
+  } catch (error) {
+    logger.error("auth_change_password_failed", {
+      requestId: req.requestId,
+      error,
+    });
+    return res.status(500).json({
+      success: false,
+      code: "CHANGE_PASSWORD_FAILED",
+      message: "Unable to change password",
+    });
+  }
+};
+
 module.exports = {
   register,
   login,
   logout,
   getMe,
+  changePassword,
   forgotPassword,
   verifyResetOtp,
   verifyResetToken,

@@ -6,6 +6,7 @@ const {
   login,
   logout,
   getMe,
+  changePassword,
   forgotPassword,
   verifyResetOtp,
   verifyResetToken,
@@ -38,6 +39,7 @@ router.post("/forgot-password", forgotPassword);
 router.post("/verify-reset-otp", verifyResetOtp);
 router.post("/verify-reset-token", verifyResetToken);
 router.post("/reset-password", resetPassword);
+router.post("/change-password", authMiddleware, changePassword);
 router.get("/me", authMiddleware, getMe);
 
 module.exports = router;
