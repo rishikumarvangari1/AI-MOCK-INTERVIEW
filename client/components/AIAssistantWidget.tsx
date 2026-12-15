@@ -9,14 +9,16 @@ type ChatMessage = {
   role: "user" | "assistant";
   content: string;
   timestamp?: string;
+  source?: string;
+  aiGenerated?: boolean;
 };
 
 const SUGGESTED_QUESTIONS = [
+  "Explain recursion from scratch with a simple analogy",
+  "Recommend my next lesson or practical lab",
+  "Quiz me with an interview question and evaluate my answer",
   "How is my 50% semantic interview score calculated?",
   "How do I upload and analyze my resume?",
-  "Which career domain suits me?",
-  "What does RECOMMENDED vs NEEDS IMPROVEMENT mean?",
-  "Where can I see my 5-level learning roadmap?",
 ];
 
 const INTERVIEW_PROCESS_SUGGESTIONS = [
@@ -97,6 +99,7 @@ function AIAssistantInner() {
     Boolean(interviewIdParam);
 
   const [open, setOpen] = useState(false);
+  const [depth, setDepth] = useState<"auto" | "beginner" | "intermediate" | "advanced">("auto");
   const [messages, setMessages] = useState<ChatMessage[]>([WELCOME_MESSAGE]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -145,12 +148,15 @@ function AIAssistantInner() {
       const res = await apiRequest<{
         reply: string;
         source: string;
+        aiGenerated?: boolean;
         timestamp?: string;
       }>("/api/assistant/chat", {
         method: "POST",
         body: {
           message: trimmed,
+          depth,
           pageContext: `${pathname}${interviewIdParam ? `?id=${interviewIdParam}` : ""}`,
+          learningContext: { pathname },
           history: nextHistory.slice(-6),
         },
         timeoutMs: 45_000,
@@ -161,6 +167,8 @@ function AIAssistantInner() {
         {
           role: "assistant",
           content: res.reply,
+          source: res.source,
+          aiGenerated: res.aiGenerated,
           timestamp: res.timestamp || new Date().toISOString(),
         },
       ]);
@@ -238,9 +246,29 @@ function AIAssistantInner() {
             </div>
           </div>
 
-          {isInterviewPage && (
+          {isInterviewPage ? (
             <div className="border-b border-amber-200 bg-amber-50 px-3.5 py-2 text-[11px] font-medium text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
               🛡️ During an active interview, technical answers and reference solutions are disabled. Process help (timer, autosave, review, submit) remains available.
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-1 border-b border-gray-200 bg-white px-3.5 py-1.5 text-[10px] dark:border-slate-800 dark:bg-slate-900">
+              <span className="font-semibold text-gray-500 dark:text-slate-400">Depth:</span>
+              <div className="flex gap-1">
+                {(["auto", "beginner", "intermediate", "advanced"] as const).map((d) => (
+                  <button
+                    key={d}
+                    type="button"
+                    onClick={() => setDepth(d)}
+                    className={`rounded-md px-2 py-0.5 font-semibold capitalize transition ${
+                      depth === d
+                        ? "bg-indigo-600 text-white"
+                        : "bg-gray-100 text-gray-600 hover:bg-gray-200 dark:bg-slate-800 dark:text-slate-300"
+                    }`}
+                  >
+                    {d === "beginner" ? "Scratch" : d}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 
@@ -267,6 +295,11 @@ function AIAssistantInner() {
                     msg.content
                   ) : (
                     <FormattedMessage content={msg.content} />
+                  )}
+                  {msg.role === "assistant" && msg.source === "faq_fallback" && (
+                    <span className="mt-1 inline-block text-[10px] font-medium text-amber-700 dark:text-amber-300">
+                      Offline Guide (live AI providers unavailable)
+                    </span>
                   )}
                 </div>
                 {msg.timestamp && (
