@@ -1,8 +1,10 @@
 "use client";
 
 import { useRef, useState } from "react";
+import StructuredPracticalLabs from "@/components/StructuredPracticalLabs";
 
 type LabTab =
+  | "structured"
   | "code"
   | "algo"
   | "bigo"
@@ -17,7 +19,7 @@ type LabTab =
   | "explain";
 
 export default function InteractiveLabsPage() {
-  const [tab, setTab] = useState<LabTab>("code");
+  const [tab, setTab] = useState<LabTab>("structured");
 
   // F37 / F82 Code Runner in Web Worker
   const [code, setCode] = useState(
@@ -242,6 +244,7 @@ export default function InteractiveLabsPage() {
   const [newNodeLabel, setNewNodeLabel] = useState("");
 
   const tabs: Array<{ id: LabTab; label: string }> = [
+    { id: "structured", label: "Hands-On Domain Labs (59)" },
     { id: "code", label: "Code Runner (F37/F82)" },
     { id: "algo", label: "Algo Visualiser (F83)" },
     { id: "bigo", label: "Big-O Trainer (F84)" },
@@ -285,7 +288,9 @@ export default function InteractiveLabsPage() {
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        {tab === "code" && (
+        {tab === "structured" && <StructuredPracticalLabs />}
+
+      {tab === "code" && (
           <div className="space-y-3">
             <h2 className="text-base font-semibold">Sandboxed JS Code Runner (Web Worker)</h2>
             <textarea
