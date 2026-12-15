@@ -302,3 +302,77 @@ exports.deleteQuestionBankItem = async (req, res) => {
     });
   }
 };
+
+exports.listInterviews = async (req, res) => {
+  try {
+    const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(50, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
+    const skip = (page - 1) * limit;
+
+    const filter = {};
+    if (req.query.status === "completed") {
+      filter.isComplete = true;
+    } else if (req.query.status === "in_progress") {
+      filter.isComplete = false;
+    }
+    if (typeof req.query.domain === "string" && req.query.domain.trim()) {
+      filter.domain = req.query.domain.trim();
+    }
+
+    const [interviews, total] = await Promise.all([
+      Interview.find(filter)
+        .populate("userId", "name email role")
+        .select(
+          "userId domain difficulty currentDifficulty experienceLevel interviewType isComplete score integritySummary integrityEvents questionCount questionsAnswered answers createdAt updatedAt"
+        )
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limit),
+      Interview.countDocuments(filter),
+    ]);
+
+    return res.status(200).json({
+      success: true,
+      count: interviews.length,
+      total,
+      page,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+      interviews: interviews.map((item) => {
+        const answersList = Array.isArray(item.answers) ? item.answers : [];
+        const nonEmptyAnswers = answersList.filter(
+          (a) => typeof a === "string" && a.trim().length > 0
+        ).length;
+        const tabSwitchCount =
+          item.integritySummary?.tabSwitchCount ??
+          (Array.isArray(item.integrityEvents)
+            ? item.integrityEvents.filter((e) => e?.type === "tab_switch").length
+            : 0);
+        return {
+          id: String(item._id),
+          candidateName: item.userId?.name || "Unknown user",
+          candidateEmail: item.userId?.email || "",
+          domainName: item.domain || "General",
+          difficulty: item.currentDifficulty || item.experienceLevel || item.difficulty || "intermediate",
+          interviewType: item.interviewType || "technical",
+          isComplete: Boolean(item.isComplete),
+          overallScore: typeof item.score === "number" ? item.score : 0,
+          integrityRisk:
+            item.integritySummary?.riskLevel ||
+            (tabSwitchCount >= 3 ? "high" : tabSwitchCount >= 1 ? "medium" : "low"),
+          tabSwitchCount,
+          questionCount: item.questionCount || 10,
+          answeredCount: Math.max(Number(item.questionsAnswered || 0), nonEmptyAnswers),
+          createdAt: item.createdAt,
+          updatedAt: item.updatedAt,
+        };
+      }),
+    });
+  } catch (error) {
+    logger.error("admin_list_interviews_failed", { requestId: req.requestId, error });
+    return res.status(500).json({
+      success: false,
+      code: "ADMIN_INTERVIEWS_FAILED",
+      message: "Unable to load interviews.",
+    });
+  }
+};

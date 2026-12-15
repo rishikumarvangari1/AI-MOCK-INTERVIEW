@@ -38,6 +38,22 @@ type QuestionItem = {
   topic: string;
 };
 
+type AdminInterviewItem = {
+  id: string;
+  candidateName: string;
+  candidateEmail: string;
+  domainName: string;
+  difficulty: string;
+  interviewType: string;
+  isComplete: boolean;
+  overallScore: number;
+  integrityRisk: string;
+  tabSwitchCount: number;
+  questionCount: number;
+  answeredCount: number;
+  createdAt: string;
+};
+
 function AdminConsoleWorkspace() {
   const [metrics, setMetrics] = useState<AdminMetrics | null>(null);
   const [providers, setProviders] = useState<{
@@ -46,6 +62,7 @@ function AdminConsoleWorkspace() {
     primary?: string;
   } | null>(null);
   const [users, setUsers] = useState<AdminUser[]>([]);
+  const [interviews, setInterviews] = useState<AdminInterviewItem[]>([]);
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [qBank, setQBank] = useState<QuestionItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -62,14 +79,16 @@ function AdminConsoleWorkspace() {
     Promise.all([
       apiRequest<{ metrics: AdminMetrics; aiProviders: { anthropic: boolean; groq: boolean; primary: string } }>("/api/admin/overview"),
       apiRequest<{ users: AdminUser[] }>("/api/admin/users?limit=25"),
+      apiRequest<{ interviews: AdminInterviewItem[] }>("/api/admin/interviews?limit=20"),
       apiRequest<{ logs: AuditLog[] }>("/api/admin/audit-logs"),
       apiRequest<{ items: QuestionItem[] }>("/api/admin/question-bank"),
     ])
-      .then(([overviewRes, usersRes, logsRes, qRes]) => {
+      .then(([overviewRes, usersRes, interviewsRes, logsRes, qRes]) => {
         if (!active) return;
         setMetrics(overviewRes.metrics);
         setProviders(overviewRes.aiProviders);
         setUsers(usersRes.users || []);
+        setInterviews(interviewsRes.interviews || []);
         setLogs(logsRes.logs || []);
         setQBank(qRes.items || []);
       })
@@ -362,6 +381,67 @@ function AdminConsoleWorkspace() {
                 )}
               </section>
             </div>
+
+            <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+              <h2 className="text-sm font-bold text-gray-900">
+                Interview Monitoring ({interviews.length})
+              </h2>
+              {interviews.length === 0 ? (
+                <p className="mt-4 text-xs text-gray-400">
+                  No interview sessions recorded yet.
+                </p>
+              ) : (
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="border-b border-gray-100 text-gray-500">
+                      <tr>
+                        <th className="py-2 pr-3">Candidate</th>
+                        <th className="py-2 pr-3">Domain</th>
+                        <th className="py-2 pr-3">Level</th>
+                        <th className="py-2 pr-3">Status</th>
+                        <th className="py-2 pr-3">Progress</th>
+                        <th className="py-2 pr-3">Score</th>
+                        <th className="py-2">Integrity</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {interviews.map((iv) => (
+                        <tr key={iv.id}>
+                          <td className="py-2.5 pr-3 font-medium text-gray-900">
+                            {iv.candidateName}
+                            <span className="block text-[11px] text-gray-400">
+                              {iv.candidateEmail}
+                            </span>
+                          </td>
+                          <td className="py-2.5 pr-3 text-gray-700">{iv.domainName}</td>
+                          <td className="py-2.5 pr-3 capitalize text-gray-700">{iv.difficulty}</td>
+                          <td className="py-2.5 pr-3">
+                            <span
+                              className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                                iv.isComplete
+                                  ? "bg-emerald-50 text-emerald-700"
+                                  : "bg-amber-50 text-amber-700"
+                              }`}
+                            >
+                              {iv.isComplete ? "Completed" : "In Progress"}
+                            </span>
+                          </td>
+                          <td className="py-2.5 pr-3 text-gray-700">
+                            {iv.answeredCount}/{iv.questionCount}
+                          </td>
+                          <td className="py-2.5 pr-3 font-semibold text-gray-900">
+                            {iv.isComplete ? `${iv.overallScore}/100` : "—"}
+                          </td>
+                          <td className="py-2.5 capitalize text-gray-600">
+                            {iv.integrityRisk} ({iv.tabSwitchCount} switches)
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
           </>
         )}
       </div>

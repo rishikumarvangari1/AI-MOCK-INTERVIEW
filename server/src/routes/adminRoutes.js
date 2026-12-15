@@ -10,6 +10,7 @@ const {
   getAdminOverview,
   listUsers,
   updateUserRole,
+  listInterviews,
   listAuditLogs,
   listQuestionBank,
   createQuestionBankItem,
@@ -21,6 +22,7 @@ router.use(authMiddleware, requireRole("admin"));
 router.get("/overview", getAdminOverview);
 router.get("/users", listUsers);
 router.patch("/users/:userId/role", validateObjectId("userId"), updateUserRole);
+router.get("/interviews", listInterviews);
 router.get("/audit-logs", listAuditLogs);
 router.get("/question-bank", listQuestionBank);
 router.post("/question-bank", createQuestionBankItem);
