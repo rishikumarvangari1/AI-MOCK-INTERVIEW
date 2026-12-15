@@ -23,7 +23,7 @@ const StructuredQuestionSchema = new mongoose.Schema(
     domain: { type: String, default: "" },
     level: {
       type: String,
-      enum: ["beginner", "intermediate", "advanced"],
+      enum: ["beginner", "intermediate", "advanced", "expert"],
       default: "intermediate",
     },
     topic: { type: String, default: "General" },
@@ -146,12 +146,12 @@ const interviewSchema = new mongoose.Schema(
     },
     experienceLevel: {
       type: String,
-      enum: ["beginner", "intermediate", "advanced"],
+      enum: ["beginner", "intermediate", "advanced", "expert"],
       default: "intermediate",
     },
     difficulty: {
       type: String,
-      enum: ["easy", "medium", "hard", "beginner", "intermediate", "advanced", "mixed"],
+      enum: ["easy", "medium", "hard", "beginner", "intermediate", "advanced", "expert", "mixed"],
       default: "mixed",
     },
     codingLanguage: {
@@ -232,6 +232,15 @@ const interviewSchema = new mongoose.Schema(
       default: 0,
       min: 0,
       max: 100,
+    },
+    currentDifficulty: {
+      type: String,
+      enum: ["beginner", "intermediate", "advanced", "expert"],
+      default: "intermediate",
+    },
+    adaptiveHistory: {
+      type: [mongoose.Schema.Types.Mixed],
+      default: [],
     },
     duration: {
       type: Number,

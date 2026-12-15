@@ -884,6 +884,59 @@ ${userContext}`,
   return reply;
 }
 
+function computeNextAdaptiveDifficulty(
+  currentDifficulty,
+  answerText,
+  expectedConcepts = [],
+  context = {}
+) {
+  const LEVELS = ["beginner", "intermediate", "advanced", "expert"];
+  const normalized = String(currentDifficulty || "").trim().toLowerCase();
+  const idx = LEVELS.includes(normalized) ? LEVELS.indexOf(normalized) : 1;
+
+  const text = String(answerText || "").trim();
+  const lower = text.toLowerCase();
+  const words = text.split(/\s+/).filter(Boolean);
+  const uncertain = /\b(i don'?t know|no idea|not sure|skip|cannot answer)\b/i.test(lower);
+
+  const prevScore = Number(context?.previousScore);
+  const hasPrevScore = Number.isFinite(prevScore);
+  const prevVerdict = String(context?.previousVerdict || "").toLowerCase();
+
+  if (words.length < 10 || uncertain || prevVerdict === "incorrect" || (hasPrevScore && prevScore < 45)) {
+    return LEVELS[Math.max(0, idx - 1)];
+  }
+
+  const concepts = Array.isArray(expectedConcepts)
+    ? expectedConcepts.map((c) => String(c || "").trim().toLowerCase()).filter(Boolean)
+    : [];
+  const matchedConcepts = concepts.filter((c) => lower.includes(c)).length;
+
+  if (
+    (hasPrevScore && prevScore >= 80) ||
+    (concepts.length > 0 && matchedConcepts >= 1 && words.length >= 15) ||
+    words.length >= 30
+  ) {
+    return LEVELS[Math.min(LEVELS.length - 1, idx + 1)];
+  }
+
+  return LEVELS[idx];
+}
+
+function explainAdaptiveTransition(previousDifficulty, nextDifficulty, answerText, expectedConcepts = []) {
+  const text = String(answerText || "").trim();
+  const words = text.split(/\s+/).filter(Boolean);
+  if (nextDifficulty !== previousDifficulty) {
+    const LEVELS = ["beginner", "intermediate", "advanced", "expert"];
+    const steppedUp = LEVELS.indexOf(nextDifficulty) > LEVELS.indexOf(previousDifficulty);
+    return steppedUp
+      ? `Stepped up from ${previousDifficulty} to ${nextDifficulty} based on concept coverage and explanation depth (${words.length} words).`
+      : `Stepped down from ${previousDifficulty} to ${nextDifficulty} to reinforce core fundamentals (${words.length} words).`;
+  }
+  const conceptCount = Array.isArray(expectedConcepts) ? expectedConcepts.length : 0;
+  return `Maintained ${nextDifficulty} difficulty (${words.length} words evaluated${conceptCount ? `, ${conceptCount} target concepts` : ""}).`;
+}
+
 module.exports = {
   WEIGHTS,
   SELECTION_DISCLAIMER,
@@ -899,6 +952,8 @@ module.exports = {
   verdictForScore100,
   computeWeightedQuestionScore,
   computeIntegritySummary,
+  computeNextAdaptiveDifficulty,
+  explainAdaptiveTransition,
   generateInterviewQuestions,
   generateReferenceAnswers,
   evaluateInterviewAnswer,

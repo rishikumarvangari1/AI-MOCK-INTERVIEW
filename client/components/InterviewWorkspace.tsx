@@ -24,7 +24,7 @@ type Phase =
   | "error";
 type Mode = "structured" | "adaptive";
 type InterviewType = "technical" | "hr" | "behavioral" | "mixed" | "coding";
-type ExperienceLevel = "beginner" | "intermediate" | "advanced";
+type ExperienceLevel = "beginner" | "intermediate" | "advanced" | "expert";
 type Difficulty = "mixed" | "easy" | "medium" | "hard";
 
 type IntegritySummary = {
@@ -42,7 +42,7 @@ type InterviewQuestion = {
   id: number;
   text: string;
   domain?: string;
-  level: "beginner" | "intermediate" | "advanced";
+  level: "beginner" | "intermediate" | "advanced" | "expert";
   topic: string;
   source?: "ai" | "fallback_bank";
   sampleInput?: string;
@@ -1060,6 +1060,7 @@ function InterviewSessionInner() {
                   <option value="beginner">Fresher / Beginner</option>
                   <option value="intermediate">Intermediate</option>
                   <option value="advanced">Senior / Advanced</option>
+                  <option value="expert">Expert / Principal</option>
                 </select>
               </div>
 

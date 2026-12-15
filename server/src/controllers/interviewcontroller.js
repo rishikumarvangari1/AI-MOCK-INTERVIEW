@@ -17,6 +17,8 @@ const {
   readinessForPercentage,
   fitForPercentage,
   computeIntegritySummary,
+  computeNextAdaptiveDifficulty,
+  explainAdaptiveTransition,
   generateInterviewQuestions,
   evaluateCompleteInterview,
   calculateOverallScore,
@@ -57,7 +59,7 @@ async function getPriorQuestionHashes(userId, domainId) {
 
 const VALID_MODES = new Set(["adaptive", "structured"]);
 const VALID_TYPES = new Set(["technical", "hr", "behavioral", "mixed", "coding"]);
-const VALID_EXPERIENCE = new Set(["beginner", "intermediate", "advanced"]);
+const VALID_EXPERIENCE = new Set(["beginner", "intermediate", "advanced", "expert"]);
 const VALID_DIFFICULTIES = new Set([
   "easy",
   "medium",
@@ -65,6 +67,7 @@ const VALID_DIFFICULTIES = new Set([
   "beginner",
   "intermediate",
   "advanced",
+  "expert",
   "mixed",
 ]);
 const VALID_INTEGRITY_EVENTS = new Set([
@@ -544,6 +547,9 @@ const startInterview = async (req, res) => {
       interviewType,
       experienceLevel,
       difficulty,
+      currentDifficulty: ["beginner", "intermediate", "advanced", "expert"].includes(difficulty)
+        ? difficulty
+        : experienceLevel,
       codingLanguage,
       questionSource,
       jobDescriptionSnippet,
@@ -825,11 +831,39 @@ const submitAnswer = async (req, res) => {
 
     const nextNum = (interview.questionsAnswered || 0) + 2;
     const isFinalTurn = nextNum > (interview.questionCount || 10);
+    const currentQ = Array.isArray(interview.questions)
+      ? interview.questions[interview.questionsAnswered || 0]
+      : null;
+    const previousDifficulty =
+      interview.currentDifficulty || interview.experienceLevel || "intermediate";
+    const expectedConcepts = currentQ?.expectedConcepts || [];
+    const nextDifficulty = computeNextAdaptiveDifficulty(
+      previousDifficulty,
+      cleanAnswer,
+      expectedConcepts
+    );
+    const adaptationReason = explainAdaptiveTransition(
+      previousDifficulty,
+      nextDifficulty,
+      cleanAnswer,
+      expectedConcepts
+    );
+    interview.currentDifficulty = nextDifficulty;
+    if (!Array.isArray(interview.adaptiveHistory)) {
+      interview.adaptiveHistory = [];
+    }
+    interview.adaptiveHistory.push({
+      questionNumber: (interview.questionsAnswered || 0) + 1,
+      previousDifficulty,
+      nextDifficulty,
+      reason: adaptationReason,
+      timestamp: new Date().toISOString(),
+    });
 
     const aiResponse = await askAI(
-      `${systemPrompt(interview.domain, interview.difficulty || "mixed", "")}
+      `${systemPrompt(interview.domain, nextDifficulty, "")}
 
-Evaluate the candidate's latest answer.
+Evaluate the candidate's latest answer. Target difficulty for next question: ${nextDifficulty}.
 
 Your response must contain:
 Feedback:
@@ -864,7 +898,7 @@ ${
         id: interview.questions.length + 1,
         text: nextQuestionText,
         domain: interview.domain,
-        level: interview.experienceLevel || "intermediate",
+        level: nextDifficulty,
         topic: interview.domain,
         source: "ai",
       });
@@ -881,6 +915,9 @@ ${
       success: true,
       message: "Answer evaluated successfully",
       feedback: aiResponse,
+      currentDifficulty: nextDifficulty,
+      adaptationReason,
+      adaptiveHistory: interview.adaptiveHistory,
       questionsAnswered: interview.questionsAnswered,
       interview: serializeInterview(interview),
     });
