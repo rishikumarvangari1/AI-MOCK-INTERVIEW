@@ -20,12 +20,49 @@ const lessonProgressSchema = new mongoose.Schema(
     },
     level: {
       type: String,
-      enum: ["beginner", "intermediate", "advanced"],
+      enum: [
+        "absolute-beginner",
+        "beginner",
+        "elementary",
+        "intermediate",
+        "upper-intermediate",
+        "advanced",
+        "expert",
+      ],
       default: "beginner",
     },
     completed: {
       type: Boolean,
       default: true,
+    },
+    status: {
+      type: String,
+      enum: ["not_started", "attempted", "completed", "mastered"],
+      default: "completed",
+    },
+    mastered: {
+      type: Boolean,
+      default: false,
+    },
+    attempts: {
+      type: Number,
+      default: 1,
+    },
+    bestScore: {
+      type: Number,
+      default: 0,
+    },
+    lastScore: {
+      type: Number,
+      default: 0,
+    },
+    quizPassed: {
+      type: Boolean,
+      default: false,
+    },
+    quizAnswerIndex: {
+      type: Number,
+      default: null,
     },
     completedAt: {
       type: Date,
