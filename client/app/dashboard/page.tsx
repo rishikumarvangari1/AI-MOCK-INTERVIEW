@@ -49,6 +49,26 @@ type DashboardSummary = {
     percent: number;
     missing: string[];
   };
+  readinessBreakdown?: {
+    methodology: string;
+    disclaimer: string;
+    components: {
+      interviewPerformance: { weight: number; rawScore: number; weightedContribution: number; evidence: string };
+      resumeReadiness: { weight: number; rawScore: number; weightedContribution: number; evidence: string };
+      profileCompleteness: { weight: number; rawScore: number; weightedContribution: number; evidence: string };
+    };
+    dimensions: {
+      technicalKnowledge: number | null;
+      communicationClarity: number | null;
+      problemSolving: number | null;
+      practicalLabsPercent: number;
+      completedLessonsCount: number;
+      diagnosticAptitude: number | null;
+    };
+    tasksCompleted: number;
+    tasksPending: number;
+    recommendedNextSteps: Array<{ title: string; href: string; reason: string }>;
+  };
 };
 
 function formatDuration(seconds: number): string {
@@ -301,6 +321,91 @@ function DashboardContent() {
             href="/dashboard/interview"
           />
         </section>
+
+        {summary?.readinessBreakdown && (
+          <section className="mt-8 rounded-2xl border border-gray-200 bg-white p-6 shadow-sm">
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <h2 className="text-base font-bold text-gray-900">
+                  Placement Readiness Breakdown
+                </h2>
+                <p className="mt-1 text-xs text-gray-600">
+                  {summary.readinessBreakdown.methodology}
+                </p>
+              </div>
+              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
+                Tasks: {summary.readinessBreakdown.tasksCompleted} done ·{" "}
+                {summary.readinessBreakdown.tasksPending} pending
+              </span>
+            </div>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+              <div className="rounded-xl bg-gray-50 p-3 text-xs">
+                <p className="font-semibold text-gray-700">Interview Weight (50%)</p>
+                <p className="mt-1 text-lg font-bold text-gray-900">
+                  {summary.readinessBreakdown.components.interviewPerformance.weightedContribution}/50
+                </p>
+                <p className="mt-0.5 text-gray-500">
+                  {summary.readinessBreakdown.components.interviewPerformance.evidence}
+                </p>
+              </div>
+              <div className="rounded-xl bg-gray-50 p-3 text-xs">
+                <p className="font-semibold text-gray-700">Resume ATS Weight (30%)</p>
+                <p className="mt-1 text-lg font-bold text-gray-900">
+                  {summary.readinessBreakdown.components.resumeReadiness.weightedContribution}/30
+                </p>
+                <p className="mt-0.5 text-gray-500">
+                  {summary.readinessBreakdown.components.resumeReadiness.evidence}
+                </p>
+              </div>
+              <div className="rounded-xl bg-gray-50 p-3 text-xs">
+                <p className="font-semibold text-gray-700">Profile Weight (20%)</p>
+                <p className="mt-1 text-lg font-bold text-gray-900">
+                  {summary.readinessBreakdown.components.profileCompleteness.weightedContribution}/20
+                </p>
+                <p className="mt-0.5 text-gray-500">
+                  {summary.readinessBreakdown.components.profileCompleteness.evidence}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-3 sm:grid-cols-5">
+              {[
+                ["Technical", summary.readinessBreakdown.dimensions.technicalKnowledge],
+                ["Communication", summary.readinessBreakdown.dimensions.communicationClarity],
+                ["Problem Solving", summary.readinessBreakdown.dimensions.problemSolving],
+                ["Practical Labs", summary.readinessBreakdown.dimensions.practicalLabsPercent],
+                ["Aptitude Quiz", summary.readinessBreakdown.dimensions.diagnosticAptitude],
+              ].map(([label, val]) => (
+                <div key={String(label)} className="rounded-xl border border-gray-100 p-3 text-xs">
+                  <p className="text-gray-500">{label}</p>
+                  <p className="mt-1 font-bold text-gray-900">
+                    {typeof val === "number" ? `${val}%` : "Not assessed"}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {summary.readinessBreakdown.recommendedNextSteps.length > 0 && (
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                {summary.readinessBreakdown.recommendedNextSteps.map((step) => (
+                  <Link
+                    key={step.href + step.title}
+                    href={step.href}
+                    className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 text-xs transition hover:border-indigo-300"
+                  >
+                    <p className="font-bold text-indigo-700">{step.title} →</p>
+                    <p className="mt-0.5 text-gray-600">{step.reason}</p>
+                  </Link>
+                ))}
+              </div>
+            )}
+
+            <p className="mt-3 text-[11px] text-gray-500">
+              {summary.readinessBreakdown.disclaimer}
+            </p>
+          </section>
+        )}
 
         {/* Quick Domain Start */}
         <section className="mt-8">
