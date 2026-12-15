@@ -1,0 +1,22 @@
+# 13 — 20-Prompt Implementation Roadmap (`AI-MOCK-INTERVIEW`)
+
+- **Prompt 1 (Completed):** Complete Forensic Audit, Architecture Analysis & Roadmap (`10` baseline docs).
+- **Prompt 2 — Adaptive Interview Engine:** Verify/extend `expert` difficulty tier, question-type variety (MCQ, debugging, scenario, coding), and per-answer explanation depth.
+- **Prompt 3 — Placement Readiness Engine:** Verify/surface explicit aptitude, logical reasoning, technical, coding, and communication breakdown alongside `50/30/20` readiness score.
+- **Prompt 4 — AI Recruiter Simulator:** Deepen dynamic context-aware follow-up probing across HR/technical/behavioral/managerial turns.
+- **Prompt 5 — Peer Challenge Arena:** Verify/harden duplicate submission prevention, rule/criteria visibility, and empty states.
+- **Prompt 6 — Advanced Login Security:** Audit session invalidation, rate limits, reset-token security, and auth edge cases.
+- **Prompt 7 — Role-Based Access Control:** Verify complete endpoint matrix for `student` vs `admin` + audit logs.
+- **Prompt 8 — Complete Learning Domains & Curriculum:** Map structured curriculum progressions across all `50` domains.
+- **Prompt 9 — Beginner-to-Advanced Lessons:** Ensure all lessons include prerequisites, terminology, common mistakes, quizzes, and next-step links.
+- **Prompt 10 — Practical Examples & Exercises:** Expand single-example sections with beginner/intermediate/advanced/real-world examples.
+- **Prompt 11 — Complete Practical Labs:** Verify validation criteria, troubleshooting, and submission feedback across `/learning-lab`, `/interactive-labs`, `/data-sql-labs`, `/regex-lab`.
+- **Prompt 12 — AI Assistant Improvements:** Verify coding debugging, line-by-line walkthroughs, and level-adaptive explanations.
+- **Prompt 13 — Frontend Completion:** Verify all `61` routes, forms, loading/error states, and zero explicit `any`.
+- **Prompt 14 — Backend Completion:** Verify all `21` routes/controllers, consistent error structures, and validation.
+- **Prompt 15 — Database & Integration Completion:** Verify all `33` Mongoose models, indexes, and disconnect handling.
+- **Prompt 16 — TypeScript, JavaScript & Error Elimination:** Resolve the `19` `TODO`/`FIXME` items and remove the `2` stray `.bak` files.
+- **Prompt 17 — Security & Reliability:** Re-verify headers, cookies, CSRF, `HS256`, `npm audit`, and failure recovery.
+- **Prompt 18 — Full Testing, Browser Automation & Performance:** Expand Playwright E2E coverage & capture final load/latency numbers.
+- **Prompt 19 — Remaining Blockers & Final Acceptance Preparation:** Resolve any remaining local gaps & prepare deployment verification.
+- **Prompt 20 — Independent Final Verification & Certification:** Reproduce all suites and issue final evidence-based certification.
