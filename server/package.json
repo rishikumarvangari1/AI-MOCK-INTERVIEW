@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "test": "node --test tests/*.test.js",
+    "test": "node --test --test-concurrency=1 tests/*.test.js",
     "verify:domains": "node scripts/verifyDomains.js",
     "smoke:live": "node scripts/smokeLive.js",
     "check:links": "node scripts/checkLinks.js",
