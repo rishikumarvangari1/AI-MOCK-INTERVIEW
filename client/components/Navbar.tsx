@@ -3,9 +3,29 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import {
+  Bell,
+  Briefcase,
+  ChevronDown,
+  ClipboardList,
+  Compass,
+  FilePenLine,
+  FileText,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Moon,
+  ShieldCheck,
+  Sun,
+  Target,
+  User,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { useAuth } from "@/context/Authcontent";
 import { useTheme } from "@/context/ThemeContext";
 import { apiRequest } from "@/lib/api";
+import { BrandLogo } from "@/components/BrandLogo";
 
 /* ---------------------------------------
    TYPES
@@ -14,7 +34,7 @@ import { apiRequest } from "@/lib/api";
 type NavItem = {
   label: string;
   href: string;
-  icon: string;
+  icon: LucideIcon;
 };
 
 type AvatarProps = {
@@ -34,21 +54,21 @@ type NavLinkProps = {
 --------------------------------------- */
 
 const navItems: NavItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: "⚡" },
-  { label: "Practice", href: "/dashboard/interview", icon: "🎯" },
-  { label: "Resume", href: "/dashboard/resume", icon: "📄" },
-  { label: "Career", href: "/dashboard/career", icon: "🧭" },
-  { label: "Jobs", href: "/dashboard/jobs", icon: "💼" },
-  { label: "Sessions", href: "/dashboard/history", icon: "📋" },
+  { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { label: "Practice", href: "/dashboard/interview", icon: Target },
+  { label: "Resume", href: "/dashboard/resume", icon: FileText },
+  { label: "Career", href: "/dashboard/career", icon: Compass },
+  { label: "Jobs", href: "/dashboard/jobs", icon: Briefcase },
+  { label: "Sessions", href: "/dashboard/history", icon: ClipboardList },
 ];
 
 const profileMenuItems: NavItem[] = [
-  { label: "My Profile", href: "/dashboard/profile", icon: "👤" },
-  { label: "Resume Analyzer", href: "/dashboard/resume", icon: "📄" },
-  { label: "Resume Builder", href: "/dashboard/resume/builder", icon: "✍️" },
-  { label: "Career Roadmap", href: "/dashboard/career", icon: "🧭" },
-  { label: "Job Tracker", href: "/dashboard/jobs", icon: "💼" },
-  { label: "My Sessions", href: "/dashboard/history", icon: "📋" },
+  { label: "My Profile", href: "/dashboard/profile", icon: User },
+  { label: "Resume Analyzer", href: "/dashboard/resume", icon: FileText },
+  { label: "Resume Builder", href: "/dashboard/resume/builder", icon: FilePenLine },
+  { label: "Career Roadmap", href: "/dashboard/career", icon: Compass },
+  { label: "Job Tracker", href: "/dashboard/jobs", icon: Briefcase },
+  { label: "My Sessions", href: "/dashboard/history", icon: ClipboardList },
 ];
 
 /* ---------------------------------------
@@ -91,9 +111,7 @@ function Avatar({ name, size = "sm" }: AvatarProps) {
 function Brand({ href }: { href: string }) {
   return (
     <Link href={href} className="flex items-center gap-2.5">
-      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-sm font-bold text-white">
-        AI
-      </div>
+      <BrandLogo size="md" />
 
       <div className="leading-tight">
         <p className="text-sm font-bold text-blue-700 dark:text-blue-400">MockInterview</p>
@@ -110,6 +128,7 @@ function Brand({ href }: { href: string }) {
 --------------------------------------- */
 
 function NavLink({ item, active, onClick, variant }: NavLinkProps) {
+  const Icon = item.icon;
   const base =
     variant === "desktop"
       ? "flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-medium transition"
@@ -131,7 +150,7 @@ function NavLink({ item, active, onClick, variant }: NavLinkProps) {
       aria-current={active ? "page" : undefined}
       className={`${base} ${state}`}
     >
-      <span>{item.icon}</span>
+      <Icon size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
       {item.label}
     </Link>
   );
@@ -196,7 +215,7 @@ function NotificationBell() {
         aria-expanded={open}
         className="relative flex h-9 w-9 items-center justify-center rounded-full bg-gray-50 text-sm text-gray-700 transition hover:bg-gray-100 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
       >
-        🔔
+        <Bell size={16} strokeWidth={2} aria-hidden="true" />
         {unread > 0 && (
           <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-bold text-white shadow-sm">
             {unread}
@@ -220,7 +239,7 @@ function NotificationBell() {
           </div>
           <div className="mt-2 max-h-64 space-y-2 overflow-y-auto">
             {items.length === 0 ? (
-              <p className="py-4 text-center text-xs text-gray-400 dark:text-slate-500">
+              <p className="py-4 text-center text-xs text-gray-500 dark:text-slate-400">
                 No notifications yet.
               </p>
             ) : (
@@ -307,13 +326,14 @@ function ProfileDropdown({
           Hi, <span className="font-bold text-gray-900 dark:text-white">{firstName}</span>
         </p>
 
-        <span
-          className={`text-[9px] text-gray-400 dark:text-slate-400 transition ${
+        <ChevronDown
+          size={13}
+          strokeWidth={2}
+          aria-hidden="true"
+          className={`text-gray-400 transition dark:text-slate-400 ${
             open ? "rotate-180" : ""
           }`}
-        >
-          ▼
-        </span>
+        />
       </button>
 
       {open && (
@@ -333,18 +353,21 @@ function ProfileDropdown({
 
           <div className="my-1 border-t border-gray-100 dark:border-slate-800" />
 
-          {profileMenuItems.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              role="menuitem"
-              onClick={() => setOpen(false)}
-              className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs text-gray-700 transition hover:bg-gray-50 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-            >
-              <span>{item.icon}</span>
-              {item.label}
-            </Link>
-          ))}
+          {profileMenuItems.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                role="menuitem"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs text-gray-700 transition hover:bg-gray-50 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+              >
+                <Icon size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+                {item.label}
+              </Link>
+            );
+          })}
 
           {isAdmin && (
             <Link
@@ -353,7 +376,7 @@ function ProfileDropdown({
               onClick={() => setOpen(false)}
               className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-xs font-semibold text-red-700 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
             >
-              <span>🛡️</span>
+              <ShieldCheck size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
               Admin Console
             </Link>
           )}
@@ -368,7 +391,7 @@ function ProfileDropdown({
             }}
             className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-xs text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
           >
-            <span>🚪</span>
+            <LogOut size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
             Logout
           </button>
         </div>
@@ -426,9 +449,10 @@ function MobileMenu({
         <Link
           href="/dashboard/profile"
           onClick={close}
-          className="rounded-lg px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="flex items-center gap-2 rounded-lg px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 dark:text-slate-200 dark:hover:bg-slate-800"
         >
-          👤 My Profile
+          <User size={16} strokeWidth={2} aria-hidden="true" />
+          My Profile
         </Link>
 
         <button
@@ -436,9 +460,10 @@ function MobileMenu({
             close();
             logout();
           }}
-          className="rounded-lg px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+          className="flex items-center gap-2 rounded-lg px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
         >
-          🚪 Logout
+          <LogOut size={16} strokeWidth={2} aria-hidden="true" />
+          Logout
         </button>
       </nav>
     </div>
@@ -507,8 +532,16 @@ export default function Navbar() {
             className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-50 text-sm transition hover:bg-gray-100 dark:bg-slate-800 dark:hover:bg-slate-700"
             suppressHydrationWarning
           >
-            <span suppressHydrationWarning>
-              {mounted ? (theme === "dark" ? "☀️" : "🌙") : "🌙"}
+            <span suppressHydrationWarning className="flex items-center justify-center text-gray-700 dark:text-slate-200">
+              {mounted ? (
+                theme === "dark" ? (
+                  <Sun size={16} strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <Moon size={16} strokeWidth={2} aria-hidden="true" />
+                )
+              ) : (
+                <Moon size={16} strokeWidth={2} aria-hidden="true" />
+              )}
             </span>
           </button>
 
@@ -525,15 +558,23 @@ export default function Navbar() {
 
               <button
                 onClick={() => setMenuOpen((value) => !value)}
-                className="rounded-lg border border-gray-200 px-3 py-2 text-gray-700 transition hover:bg-gray-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 md:hidden"
+                className="flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 text-gray-700 transition hover:bg-gray-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 md:hidden"
                 aria-label="Toggle navigation"
                 aria-expanded={menuOpen}
               >
-                {menuOpen ? "✕" : "☰"}
+                {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
               </button>
             </>
           ) : (
             <>
+              <Link
+                href="/dashboard"
+                className="hidden items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-100 dark:text-slate-200 dark:hover:bg-slate-800 sm:inline-flex"
+              >
+                <LayoutDashboard size={14} strokeWidth={2} aria-hidden="true" />
+                Dashboard
+              </Link>
+
               <Link
                 href="/login"
                 className="rounded-full px-4 py-2 text-xs font-medium text-gray-700 transition hover:bg-gray-100 dark:text-slate-200 dark:hover:bg-slate-800"

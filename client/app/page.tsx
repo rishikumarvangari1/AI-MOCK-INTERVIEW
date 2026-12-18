@@ -1,101 +1,115 @@
 "use client";
 
 import Link from "next/link";
+import {
+  ArrowRight,
+  BarChart3,
+  Bot,
+  CheckCircle2,
+  FileText,
+  LayoutDashboard,
+  Map,
+  Mic,
+  Puzzle,
+  Sparkles,
+  Target,
+  type LucideIcon,
+} from "lucide-react";
 import { useAuth } from "@/context/Authcontent";
 import { DOMAINS } from "@/lib/domains";
+import { BrandLogo } from "@/components/BrandLogo";
+import { DomainLogo } from "@/components/DomainLogo";
 
-const FEATURES = [
+const FEATURES: Array<{
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  href: string;
+}> = [
   {
-    icon: "🎤",
-    title: "Live 10-Question AI Mock Interview",
+    icon: Mic,
+    title: "AI Mock Interviews",
     description:
-      "Collect-all-10 live interviews across 22 career domains with server-authoritative countdown timer, autosave drafts, review mode, and transparent integrity monitoring.",
+      "Practice timed technical and behavioral interviews across 50+ career tracks with instant AI feedback.",
     href: "/dashboard/interview",
   },
   {
-    icon: "📄",
-    title: "AI Resume Analyzer",
+    icon: FileText,
+    title: "Resume Analyzer",
     description:
-      "Upload PDF, DOCX, or TXT resumes for magic-byte validated extraction, ATS compatibility scoring, STAR bullet rewrites, and version comparison.",
+      "Upload PDF, DOCX, or TXT resumes for ATS scoring, keyword gap checks, and impact bullet rewrites.",
     href: "/dashboard/resume",
   },
   {
-    icon: "🎯",
-    title: "Resume Domain Matching",
+    icon: Target,
+    title: "Domain Matching",
     description:
-      "Discover which career domains fit your current skills and projects with transparent compatibility percentages and missing-skill explanations.",
+      "See which engineering roles best match your current skills and experience.",
     href: "/dashboard/resume",
   },
   {
-    icon: "🧩",
+    icon: Puzzle,
     title: "Skill Gap Analysis",
     description:
-      "Categorizes your skills into Strong, Intermediate, Beginner, Missing, and Recommended — separating resume keywords from verified interview mastery.",
+      "Spot strong areas and missing topics based on your resume and interview results.",
     href: "/dashboard/skills",
   },
   {
-    icon: "✅",
-    title: "50% Semantic AI Answer Evaluation",
+    icon: CheckCircle2,
+    title: "Detailed Answer Scoring",
     description:
-      "Evaluates meaning over exact word matching: 50% Semantic Relevance, 20% Technical Correctness, 15% Completeness, 10% Clarity, and 5% Practical Application.",
+      "Every response is graded on relevance, technical accuracy, clarity, and practical depth.",
     href: "/dashboard/interview",
   },
   {
-    icon: "🗺️",
-    title: "Personalized Learning Roadmap",
+    icon: Map,
+    title: "Learning Roadmaps",
     description:
-      "Generate persistent 7, 15, 30, 60, or 90-day preparation plans with daily objectives, coding tasks, mini-projects, and revision checkpoints.",
+      "Follow structured 7 to 90-day study plans with daily exercises and project ideas.",
     href: "/dashboard/roadmap",
   },
   {
-    icon: "📊",
-    title: "Performance Analytics & Charts",
+    icon: BarChart3,
+    title: "Progress Analytics",
     description:
-      "Track interview score trends, per-question bar graphs, answer-distribution pie charts, resume ATS history, and domain readiness over time.",
+      "Track interview scores, topic mastery, and resume improvements over time.",
     href: "/dashboard/analytics",
   },
   {
-    icon: "🤖",
-    title: "Context-Aware AI Assistant",
+    icon: Bot,
+    title: "AI Study Assistant",
     description:
-      "Ask the floating AI Website Assistant anything about scoring, navigation, weak interview topics, or resume improvements anytime.",
+      "Get instant explanations on technical topics, interview feedback, or platform tools anytime.",
     href: "/dashboard",
   },
 ];
 
 const STEPS = [
-  { step: "01", title: "Upload Your Resume", desc: "Upload a PDF, DOCX, or TXT CV to extract skills, projects, and ATS signals." },
-  { step: "02", title: "Select Your Career Domain", desc: "Pick from 20 career domains or use your AI-recommended best-fit domain." },
-  { step: "03", title: "Complete a 10-Question Interview", desc: "Answer domain-tailored questions via text, voice dictation, or coding editor." },
-  { step: "04", title: "Receive Intelligent Evaluation", desc: "Get 0–10 rubric scores, 70% above-average readiness banding, and correct answers." },
-  { step: "05", title: "Identify Your Weaknesses", desc: "Review missing concepts, topic breakdowns, and evidence-backed skill gaps." },
-  { step: "06", title: "Follow Your Learning Roadmap", desc: "Track 7 to 90-day study milestones, coding tasks, and portfolio mini-projects." },
-  { step: "07", title: "Improve Career Readiness", desc: "Compare progress across sessions and tailor applications with Job Matching." },
+  { step: "01", title: "Upload Your Resume", desc: "Scan your PDF, DOCX, or TXT resume to extract skills and ATS feedback." },
+  { step: "02", title: "Pick a Career Domain", desc: "Choose from 50+ technical domains or enter a custom role." },
+  { step: "03", title: "Take a Mock Interview", desc: "Answer tailored questions by typing or using voice dictation." },
+  { step: "04", title: "Review & Improve", desc: "Inspect scores, model answers, skill gaps, and your study roadmap." },
 ];
 
 const FAQS = [
   {
-    q: "How is my mock interview score calculated?",
-    a: "After you submit all 10 answers, each response is evaluated using our weighted AI rubric: Semantic Relevance (50%), Technical Correctness (20%), Completeness (15%), Clarity (10%), and Practical Application (5%). Overall Score = Sum of all 10 question scores / 10 (max 100), with 70% as the default RECOMMENDED readiness threshold.",
+    q: "How are mock interviews scored?",
+    a: "Each answer is evaluated on relevance, technical accuracy, completeness, clarity, and practical examples—giving you an overall percentage and question-by-question feedback.",
   },
   {
-    q: "Can I view the correct answers during or after an interview?",
-    a: "Reference answers, scores, and AI feedback stay strictly locked during the live session. Immediately after clicking Final Submit Interview, every question displays your answer, weighted score breakdown, correct reference answer, detailed explanation, missing concepts, and improvement tips — saved permanently in Interview History.",
-  },
-  {
-    q: "Does an above-average score guarantee a job offer?",
-    a: "No. All interview scores and ATS estimates are AI-based practice assessments designed to guide your preparation, not official employer hiring decisions.",
+    q: "When can I see the reference answers?",
+    a: "Model answers, explanations, and scores unlock immediately after you submit your session and are saved in your Interview History.",
   },
   {
     q: "What resume formats are supported?",
-    a: "PDF, DOCX, and TXT files up to 5 MB with binary signature and MIME validation. Scanned image-only PDFs are clearly flagged if readable text cannot be extracted.",
+    a: "Text-based PDF, DOCX, and TXT files up to 5 MB.",
   },
 ];
 
 export default function HomePage() {
   const { isLoggedIn } = useAuth();
-  const interviewHref = isLoggedIn ? "/dashboard/interview" : "/register";
-  const resumeHref = isLoggedIn ? "/dashboard/resume" : "/register";
+  const interviewHref = isLoggedIn ? "/dashboard/interview" : "/dashboard";
+  const resumeHref = isLoggedIn ? "/dashboard/resume" : "/dashboard";
 
   return (
     <main className="min-h-screen bg-gray-50 text-gray-900">
@@ -113,25 +127,37 @@ export default function HomePage() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-100/70 px-4 py-1.5 text-xs font-semibold text-indigo-800 dark:border-indigo-400/30 dark:bg-indigo-500/15 dark:text-indigo-200">
-              ✨ AI-Powered Career Intelligence & Interview Platform
+              <Sparkles size={14} strokeWidth={2} aria-hidden="true" />
+              AI-Powered Career Intelligence &amp; Interview Platform
             </span>
 
             <h1 className="mt-5 text-4xl font-extrabold leading-tight tracking-tight text-gray-900 dark:text-white sm:text-5xl">
-              Master Your Interviews with AI Intelligence
+              Master Technical Interviews &amp; Career Readiness with AI
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-7 text-gray-600 dark:text-slate-300">
-              Practice real-world interviews, receive intelligent feedback,
-              identify your skill gaps, and discover the career path that
-              matches your abilities.
+              Preview the interactive career dashboard right away—no sign-up
+              required to look around. Explore 50+ interview tracks, ATS resume
+              intelligence, and skill roadmaps, then sign in only when you are
+              ready to practice or save progress.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-3.5">
               <Link
-                href={interviewHref}
-                className="rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 px-7 py-3.5 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:opacity-95"
+                href="/dashboard"
+                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 via-blue-600 to-cyan-500 px-7 py-3.5 text-xs font-bold text-white shadow-lg shadow-indigo-500/25 transition hover:opacity-95"
               >
-                Start Mock Interview →
+                <LayoutDashboard size={15} strokeWidth={2} aria-hidden="true" />
+                {isLoggedIn ? "Open My Dashboard" : "See the Dashboard"}
+                <ArrowRight size={14} strokeWidth={2.2} aria-hidden="true" />
+              </Link>
+
+              <Link
+                href={interviewHref}
+                className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white/80 px-6 py-3.5 text-xs font-bold text-gray-800 backdrop-blur-sm transition hover:bg-white dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+              >
+                <Mic size={14} strokeWidth={2} aria-hidden="true" />
+                Start Mock Interview
               </Link>
 
               <a
@@ -143,19 +169,11 @@ export default function HomePage() {
 
               <Link
                 href={resumeHref}
-                className="rounded-full border border-gray-300 bg-white/80 px-6 py-3.5 text-xs font-bold text-gray-800 backdrop-blur-sm transition hover:bg-white dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-full border border-gray-300 bg-white/80 px-6 py-3.5 text-xs font-bold text-gray-800 backdrop-blur-sm transition hover:bg-white dark:border-white/25 dark:bg-white/10 dark:text-white dark:hover:bg-white/20"
               >
-                📄 Analyze My Resume
+                <FileText size={14} strokeWidth={2} aria-hidden="true" />
+                Analyze My Resume
               </Link>
-
-              {isLoggedIn && (
-                <Link
-                  href="/dashboard"
-                  className="rounded-full border border-cyan-300 px-6 py-3.5 text-xs font-semibold text-cyan-800 hover:bg-cyan-100 dark:border-cyan-400/30 dark:text-cyan-200 dark:hover:bg-cyan-500/10"
-                >
-                  Open Dashboard
-                </Link>
-              )}
             </div>
 
             {/* Genuine Platform Capabilities (no fabricated user metrics) */}
@@ -181,7 +199,7 @@ export default function HomePage() {
                 </p>
               </Link>
               <Link
-                href={isLoggedIn ? "/dashboard/analytics" : "/register"}
+                href="/dashboard"
                 className="rounded-xl p-2 transition hover:bg-white/5"
               >
                 <p className="text-2xl font-extrabold text-purple-700 dark:text-purple-300">70%</p>
@@ -190,7 +208,7 @@ export default function HomePage() {
                 </p>
               </Link>
               <Link
-                href={isLoggedIn ? "/dashboard/roadmap" : "/register"}
+                href={isLoggedIn ? "/dashboard/roadmap" : "/dashboard"}
                 className="rounded-xl p-2 transition hover:bg-white/5"
               >
                 <p className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-300">
@@ -203,30 +221,60 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Interactive Preview Card */}
+          {/* Interactive Dashboard Preview Card */}
           <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-gray-200 bg-white/80 p-6 shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-white/5 dark:shadow-2xl">
+            <div className="rounded-3xl border border-gray-200 bg-white/90 p-6 shadow-xl backdrop-blur-md dark:border-white/15 dark:bg-slate-900/75 dark:shadow-2xl">
               <div className="flex items-center justify-between border-b border-gray-200 pb-4 dark:border-white/10">
-                <div>
-                  <p                   className="text-xs font-bold text-gray-900 dark:text-white">
-                    Platform Assessment Capabilities
-                  </p>
-                  <p className="text-[11px] text-gray-600 dark:text-slate-400">
-                    Click any step to open
-                  </p>
+                <div className="flex items-center gap-2.5">
+                  <BrandLogo size="sm" />
+                  <div>
+                    <p className="text-xs font-bold text-gray-900 dark:text-white">
+                      Career Intelligence Dashboard
+                    </p>
+                    <p className="text-[11px] text-gray-600 dark:text-slate-400">
+                      Preview inside · Sign in only when acting
+                    </p>
+                  </div>
                 </div>
                 <span className="rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-bold text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">
-                  Live AI Engine
+                  Live Preview
                 </span>
               </div>
 
-              <div className="mt-4 space-y-3 text-xs">
+              <div className="mt-4 grid grid-cols-3 gap-2.5">
+                <div className="rounded-xl border border-gray-200 bg-gray-50/80 p-3 dark:border-white/10 dark:bg-slate-800/70">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+                    Domains
+                  </p>
+                  <p className="mt-1 text-lg font-extrabold text-indigo-700 dark:text-indigo-300">
+                    {DOMAINS.length}+
+                  </p>
+                </div>
+                <div className="rounded-xl border border-gray-200 bg-gray-50/80 p-3 dark:border-white/10 dark:bg-slate-800/70">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+                    Semantic Weight
+                  </p>
+                  <p className="mt-1 text-lg font-extrabold text-cyan-700 dark:text-cyan-300">
+                    50%
+                  </p>
+                </div>
+                <div className="rounded-xl border border-gray-200 bg-gray-50/80 p-3 dark:border-white/10 dark:bg-slate-800/70">
+                  <p className="text-[10px] font-semibold uppercase tracking-wide text-gray-500 dark:text-slate-400">
+                    Charts
+                  </p>
+                  <p className="mt-1 text-lg font-extrabold text-purple-700 dark:text-purple-300">
+                    5+ Views
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 space-y-2.5 text-xs">
                 <Link
-                  href={resumeHref}
-                  className="block rounded-xl border border-gray-200 bg-white/70 p-3.5 transition hover:border-indigo-400 hover:bg-white dark:border-white/10 dark:bg-slate-900/60 dark:hover:border-indigo-400/50 dark:hover:bg-slate-900/80"
+                  href="/dashboard"
+                  className="block rounded-xl border border-gray-200 bg-white/80 p-3.5 transition hover:border-indigo-400 hover:bg-white dark:border-white/10 dark:bg-slate-900/60 dark:hover:border-indigo-400/50 dark:hover:bg-slate-900/80"
                 >
                   <p className="font-bold text-indigo-700 dark:text-indigo-300">
-                    1. Resume Intelligence &amp; Domain Match →
+                    1. Resume Intelligence &amp; ATS Scoring →
                   </p>
                   <p className="mt-1 text-gray-600 dark:text-slate-300">
                     Extracts skills, computes ATS estimate &amp; matches top career
@@ -235,21 +283,21 @@ export default function HomePage() {
                 </Link>
 
                 <Link
-                  href={interviewHref}
-                  className="block rounded-xl border border-gray-200 bg-white/70 p-3.5 transition hover:border-cyan-400 hover:bg-white dark:border-white/10 dark:bg-slate-900/60 dark:hover:border-cyan-400/50 dark:hover:bg-slate-900/80"
+                  href="/dashboard"
+                  className="block rounded-xl border border-gray-200 bg-white/80 p-3.5 transition hover:border-cyan-400 hover:bg-white dark:border-white/10 dark:bg-slate-900/60 dark:hover:border-cyan-400/50 dark:hover:bg-slate-900/80"
                 >
                   <p className="font-bold text-cyan-700 dark:text-cyan-300">
-                    2. 10-Question Live Interview + Correct Answers →
+                    2. 10-Question Live Interview + Reference Answers →
                   </p>
                   <p className="mt-1 text-gray-600 dark:text-slate-300">
-                    Grades every answer on 50% semantic meaning + accuracy and
-                    unlocks 8 interactive charts after submission.
+                    Grades every answer on semantic meaning + technical accuracy and
+                    unlocks interactive analytics after submission.
                   </p>
                 </Link>
 
                 <Link
-                  href={isLoggedIn ? "/dashboard/skills" : "/register"}
-                  className="block rounded-xl border border-gray-200 bg-white/70 p-3.5 transition hover:border-purple-400 hover:bg-white dark:border-white/10 dark:bg-slate-900/60 dark:hover:border-purple-400/50 dark:hover:bg-slate-900/80"
+                  href="/dashboard"
+                  className="block rounded-xl border border-gray-200 bg-white/80 p-3.5 transition hover:border-purple-400 hover:bg-white dark:border-white/10 dark:bg-slate-900/60 dark:hover:border-purple-400/50 dark:hover:bg-slate-900/80"
                 >
                   <p className="font-bold text-purple-700 dark:text-purple-300">
                     3. Skill Gaps, Roadmap &amp; AI Assistant →
@@ -258,6 +306,17 @@ export default function HomePage() {
                     Turns real assessment weaknesses into tracked study plans
                     with 24/7 context-aware assistant help.
                   </p>
+                </Link>
+              </div>
+
+              <div className="mt-4 pt-2">
+                <Link
+                  href="/dashboard"
+                  className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gray-900 px-5 py-3 text-xs font-bold text-white transition hover:bg-gray-800 dark:bg-indigo-600 dark:hover:bg-indigo-500"
+                >
+                  <LayoutDashboard size={14} strokeWidth={2} aria-hidden="true" />
+                  Want to see the full Dashboard? Preview Now
+                  <ArrowRight size={14} strokeWidth={2} aria-hidden="true" />
                 </Link>
               </div>
             </div>
@@ -277,28 +336,31 @@ export default function HomePage() {
         </div>
 
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {FEATURES.map((feat) => (
-            <Link
-              key={feat.title}
-              href={isLoggedIn ? feat.href : "/register"}
-              className="group flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
-            >
-              <div>
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-xl">
-                  {feat.icon}
+          {FEATURES.map((feat) => {
+            const Icon = feat.icon;
+            return (
+              <Link
+                key={feat.title}
+                href={isLoggedIn ? feat.href : "/dashboard"}
+                className="group flex flex-col justify-between rounded-2xl border border-gray-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-md"
+              >
+                <div>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+                    <Icon size={20} strokeWidth={2} aria-hidden="true" />
+                  </span>
+                  <h3 className="mt-4 text-sm font-bold text-gray-900 group-hover:text-indigo-700">
+                    {feat.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-5 text-gray-600">
+                    {feat.description}
+                  </p>
+                </div>
+                <span className="mt-4 text-xs font-semibold text-indigo-600">
+                  Explore →
                 </span>
-                <h3 className="mt-4 text-sm font-bold text-gray-900 group-hover:text-indigo-700">
-                  {feat.title}
-                </h3>
-                <p className="mt-2 text-xs leading-5 text-gray-600">
-                  {feat.description}
-                </p>
-              </div>
-              <span className="mt-4 text-xs font-semibold text-indigo-600">
-                Explore →
-              </span>
-            </Link>
-          ))}
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -309,7 +371,7 @@ export default function HomePage() {
             How It Works
           </p>
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-gray-900">
-            Seven structured steps to measurable career readiness
+            Four simple steps to interview readiness
           </h2>
 
           <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -359,11 +421,11 @@ export default function HomePage() {
               href={
                 isLoggedIn
                   ? `/dashboard/interview?domain=${domain.id}`
-                  : "/register"
+                  : "/dashboard"
               }
               className="flex items-center gap-2.5 rounded-xl border border-gray-200 bg-white px-3.5 py-3 text-xs font-semibold text-gray-800 shadow-xs transition hover:border-indigo-400 hover:text-indigo-700"
             >
-              <span aria-hidden="true">{domain.icon}</span>
+              <DomainLogo domainId={domain.id} size="sm" />
               <span className="truncate">{domain.title}</span>
             </Link>
           ))}
@@ -377,7 +439,7 @@ export default function HomePage() {
             Frequently Asked Questions
           </p>
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-gray-900">
-            Transparent AI evaluation & resume analysis
+            Common questions
           </h2>
 
           <div className="mt-6 space-y-3">
