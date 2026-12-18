@@ -4,9 +4,9 @@ const { isPlaceholderValue } = require("../../config/env");
 
 const GROQ_MODELS = [
   "openai/gpt-oss-20b",
-  "llama-3.1-8b-instant",
-  "openai/gpt-oss-120b",
   "llama-3.3-70b-versatile",
+  "openai/gpt-oss-120b",
+  "llama-3.1-8b-instant",
 ];
 
 async function callGroq({
@@ -79,7 +79,14 @@ async function callGroq({
       const status = Number(error?.status || error?.statusCode || 500);
       const msg = error?.message || "Groq request failed.";
 
-      if (status === 404 || status === 400 && (msg.includes("decommissioned") || msg.includes("does not exist"))) {
+      if (
+        status === 404 ||
+        (status === 400 &&
+          (msg.includes("decommissioned") ||
+            msg.includes("does not exist") ||
+            msg.includes("json_validate_failed") ||
+            msg.includes("Failed to generate JSON")))
+      ) {
         logger.warn("groq_model_fallback", { model, message: msg });
         lastError = error;
         continue;

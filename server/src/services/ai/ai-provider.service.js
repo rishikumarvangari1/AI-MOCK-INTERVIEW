@@ -142,6 +142,7 @@ async function withRetry(task, options = {}) {
       lastError = error;
       const shouldRetry =
         attempt < maxRetries &&
+        error?.code !== "AI_TIMEOUT" &&
         (!(error instanceof AIError) || error.retryable);
 
       if (!shouldRetry) {
@@ -218,7 +219,10 @@ async function askAI(system, userOrMessages, maxTokensOrOptions = 4000) {
             timeoutMs,
             jsonMode,
           }),
-        { maxRetries, baseDelayMs }
+        {
+          maxRetries,
+          baseDelayMs,
+        }
       );
       return result;
     } catch (error) {

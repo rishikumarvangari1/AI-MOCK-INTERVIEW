@@ -259,11 +259,22 @@ Return ONLY valid JSON with no markdown fences:
 }`;
 
   try {
-    const parsed = await askAIJson(
-      system,
-      `Generate ${safeCount} ${domainTitle} interview questions (${experienceLevel} level, ${difficulty} difficulty). Topics to cover: ${safeTopics.join(", ")}. Keep each referenceAnswer concise (1-2 sentences).`,
-      { maxTokens: 6000, temperature: 0.35 }
-    );
+    const deadlineMs = 15_000;
+    let deadlineTimer;
+    const parsed = await Promise.race([
+      askAIJson(
+        system,
+        `Generate ${safeCount} ${domainTitle} interview questions (${experienceLevel} level, ${difficulty} difficulty). Topics to cover: ${safeTopics.join(", ")}. Keep each referenceAnswer concise (1-2 sentences).`,
+        { maxTokens: 4500, temperature: 0.35, timeoutMs: 8500, maxRetries: 0 }
+      ),
+      new Promise((_, reject) => {
+        deadlineTimer = setTimeout(() => {
+          reject(new Error("Question generation deadline exceeded; falling back to question bank."));
+        }, deadlineMs);
+      }),
+    ]).finally(() => {
+      if (deadlineTimer) clearTimeout(deadlineTimer);
+    });
 
     const rawList = Array.isArray(parsed?.questions) ? parsed.questions : [];
     const seen = new Set();

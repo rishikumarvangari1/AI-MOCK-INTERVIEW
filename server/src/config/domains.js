@@ -3,7 +3,7 @@ const DOMAINS = [
     id: "python",
     title: "Python Developer",
     description: "Python, OOP, data structures, generators, decorators & AsyncIO",
-    icon: "🐍",
+    icon: "python",
     focus: "core Python, OOP, data structures, generators, decorators, AsyncIO, Django, FastAPI",
     topics: [
       "Core Python & Data Types",
@@ -19,7 +19,7 @@ const DOMAINS = [
     id: "java",
     title: "Java Developer",
     description: "Java, collections, multithreading, JVM internals & Spring Boot",
-    icon: "☕",
+    icon: "java",
     focus: "core Java, collections, multithreading, JVM, Spring Boot, Maven, Hibernate",
     topics: [
       "Core Java & OOP",
@@ -35,7 +35,7 @@ const DOMAINS = [
     id: "fullstack",
     title: "Full Stack Developer",
     description: "Frontend, backend APIs, databases, auth, caching & deployment",
-    icon: "🌐",
+    icon: "fullstack",
     focus: "JavaScript, TypeScript, React, Next.js, Node.js, Express, MongoDB, SQL, REST API, Docker",
     topics: [
       "JavaScript & TypeScript",
@@ -51,7 +51,7 @@ const DOMAINS = [
     id: "frontend",
     title: "Frontend Developer",
     description: "HTML5, CSS3, JavaScript, TypeScript, React, accessibility & performance",
-    icon: "🎨",
+    icon: "frontend",
     focus: "HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind CSS, Vue, Angular, accessibility",
     topics: [
       "HTML Semantics & Accessibility",
@@ -67,7 +67,7 @@ const DOMAINS = [
     id: "backend",
     title: "Backend Developer",
     description: "REST/GraphQL APIs, databases, caching, queues, auth & scalability",
-    icon: "⚙️",
+    icon: "backend",
     focus: "Node.js, Express, Python, Java, Go, REST API, GraphQL, PostgreSQL, MongoDB, Redis, Microservices",
     topics: [
       "REST & API Architecture",
@@ -83,7 +83,7 @@ const DOMAINS = [
     id: "data-analyst",
     title: "Data Analyst",
     description: "SQL, Excel, statistics, KPI design, Power BI & Tableau",
-    icon: "📊",
+    icon: "data-analyst",
     focus: "SQL, Excel, Python, Pandas, statistics, Power BI, Tableau, data visualization",
     topics: [
       "SQL & Analytical Queries",
@@ -99,7 +99,7 @@ const DOMAINS = [
     id: "data-scientist",
     title: "Data Scientist",
     description: "Machine learning, statistics, experimentation & model evaluation",
-    icon: "🔬",
+    icon: "data-scientist",
     focus: "Python, Pandas, NumPy, Scikit-learn, Machine Learning, statistics, SQL, TensorFlow, PyTorch",
     topics: [
       "Probability & Statistics",
@@ -115,7 +115,7 @@ const DOMAINS = [
     id: "ml-engineer",
     title: "Machine Learning Engineer",
     description: "Production ML pipelines, feature stores, PyTorch, TensorFlow & MLOps",
-    icon: "🧠",
+    icon: "ml-engineer",
     focus: "Python, PyTorch, TensorFlow, Scikit-learn, Machine Learning, Deep Learning, Docker, Kubernetes, MLOps",
     topics: [
       "ML Algorithms & Feature Pipelines",
@@ -131,7 +131,7 @@ const DOMAINS = [
     id: "ai-engineer",
     title: "AI Engineer",
     description: "LLMs, RAG architectures, prompt engineering, evaluation & agents",
-    icon: "🤖",
+    icon: "ai-engineer",
     focus: "Python, LLM, RAG, NLP, LangChain, PyTorch, Deep Learning, REST API, TypeScript",
     topics: [
       "Transformers & LLM Architecture",
@@ -147,7 +147,7 @@ const DOMAINS = [
     id: "devops",
     title: "DevOps Engineer",
     description: "CI/CD pipelines, Docker, Kubernetes, Linux, Terraform & SRE",
-    icon: "🚀",
+    icon: "devops",
     focus: "Docker, Kubernetes, CI/CD, GitHub Actions, Linux, Terraform, AWS, GCP, Azure, Git",
     topics: [
       "Linux & Shell Fundamentals",
@@ -163,7 +163,7 @@ const DOMAINS = [
     id: "cloud",
     title: "Cloud Engineer",
     description: "AWS/GCP/Azure architecture, VPC networking, IAM, IaC & FinOps",
-    icon: "☁️",
+    icon: "cloud",
     focus: "AWS, GCP, Azure, Terraform, Docker, Kubernetes, Linux, networking, IAM",
     topics: [
       "Cloud Compute & Storage",
@@ -179,7 +179,7 @@ const DOMAINS = [
     id: "software-engineer",
     title: "Software Engineer",
     description: "DSA, object-oriented design, system design, testing & clean code",
-    icon: "💻",
+    icon: "software-engineer",
     focus: "Data Structures, Algorithms, System Design, Git, OOP, Java, Python, JavaScript, C++, SQL",
     topics: [
       "Data Structures & Algorithms",
@@ -195,7 +195,7 @@ const DOMAINS = [
     id: "dba",
     title: "Database Administrator",
     description: "Database tuning, replication, backups, security & high availability",
-    icon: "🏛️",
+    icon: "dba",
     focus: "SQL, PostgreSQL, MySQL, MongoDB, Redis, indexing, replication, backups, performance tuning",
     topics: [
       "Schema Architecture & Normalization",
@@ -211,7 +211,7 @@ const DOMAINS = [
     id: "cybersecurity",
     title: "Cybersecurity Analyst",
     description: "OWASP Top 10, AppSec, cryptography, threat modeling & incident response",
-    icon: "🔐",
+    icon: "cybersecurity",
     focus: "OWASP, OAuth, JWT, Linux, networking, cryptography, incident response, threat modeling",
     topics: [
       "OWASP Top 10 & AppSec",
@@ -227,7 +227,7 @@ const DOMAINS = [
     id: "web-developer",
     title: "Web Developer",
     description: "HTML, CSS, JavaScript, responsive UI, REST APIs & web fundamentals",
-    icon: "🌍",
+    icon: "web-developer",
     focus: "HTML, CSS, JavaScript, React, Tailwind CSS, Node.js, REST API, Git, accessibility",
     topics: [
       "HTML5 & Semantic Markup",
@@ -243,7 +243,7 @@ const DOMAINS = [
     id: "cpp",
     title: "C++ Developer",
     description: "Modern C++, memory management, STL, pointers & multithreading",
-    icon: "⚡",
+    icon: "cpp",
     focus: "C++, Data Structures, Algorithms, memory management, STL, multithreading, Linux",
     topics: [
       "Memory Management & Smart Pointers",
@@ -259,7 +259,7 @@ const DOMAINS = [
     id: "javascript",
     title: "JavaScript Developer",
     description: "ESNext, closures, prototypes, event loop, async patterns & TypeScript",
-    icon: "🟨",
+    icon: "javascript",
     focus: "JavaScript, TypeScript, Node.js, React, HTML, CSS, REST API, Jest",
     topics: [
       "Execution Context & Closures",
@@ -275,7 +275,7 @@ const DOMAINS = [
     id: "sql",
     title: "SQL Developer",
     description: "Complex joins, CTEs, window functions, schema design & indexing",
-    icon: "🗄️",
+    icon: "sql",
     focus: "SQL, PostgreSQL, MySQL, BigQuery, Snowflake, joins, window functions, indexing",
     topics: [
       "Joins, Subqueries & CTEs",
@@ -291,7 +291,7 @@ const DOMAINS = [
     id: "android",
     title: "Android Developer",
     description: "Kotlin/Java, Jetpack Compose, lifecycle, offline storage & performance",
-    icon: "📱",
+    icon: "android",
     focus: "Kotlin, Java, Android, Jetpack Compose, REST API, SQL, Git, mobile architecture",
     topics: [
       "Activity & Fragment Lifecycle",
@@ -307,7 +307,7 @@ const DOMAINS = [
     id: "qa-engineer",
     title: "QA Engineer",
     description: "Test strategy, Playwright/Cypress automation, API & regression QA",
-    icon: "🧪",
+    icon: "qa-engineer",
     focus: "Jest, Cypress, Playwright, CI/CD, REST API, SQL, Agile, JavaScript, Python",
     topics: [
       "Test Pyramid & QA Strategy",
@@ -323,7 +323,7 @@ const DOMAINS = [
     id: "computer-operator",
     title: "Computer Operator",
     description: "OS operations, office automation, backups, troubleshooting & IT workflows",
-    icon: "🖥️",
+    icon: "computer-operator",
     focus: "Windows, Linux, Microsoft Office, Excel, data entry, system backups, networking basics, hardware troubleshooting",
     topics: [
       "Operating Systems & File Management",
@@ -339,7 +339,7 @@ const DOMAINS = [
     id: "technical-support",
     title: "Technical Support Engineer",
     description: "Incident triage, SLA workflows, networking, OS diagnostics & customer care",
-    icon: "🎧",
+    icon: "technical-support",
     focus: "ITSM, ticketing, Windows, Linux, DNS, TCP/IP, HTTP, SQL basics, debugging, customer communication",
     topics: [
       "Structured Troubleshooting & Root Cause Analysis",
@@ -355,7 +355,7 @@ const DOMAINS = [
     id: "typescript",
     title: "TypeScript Developer",
     description: "Type system, generics, utility types, narrowing & strict tooling",
-    icon: "📘",
+    icon: "typescript",
     focus: "TypeScript, generics, union/intersection types, type guards, tsconfig, Zod, inference",
     topics: [
       "Type Inference & Narrowing",
@@ -371,7 +371,7 @@ const DOMAINS = [
     id: "nextjs",
     title: "Next.js Developer",
     description: "App Router, Server Components, SSR/SSG, caching & Edge middleware",
-    icon: "▲",
+    icon: "nextjs",
     focus: "Next.js, App Router, RSC, Server Actions, SSR, ISR, caching, SEO, performance",
     topics: [
       "App Router & File Conventions",
@@ -387,7 +387,7 @@ const DOMAINS = [
     id: "nodejs",
     title: "Node.js Backend Engineer",
     description: "Event loop, streams, Express/Fastify, workers & production observability",
-    icon: "🟩",
+    icon: "nodejs",
     focus: "Node.js, libuv, streams, buffers, Express, worker threads, clustering, profiling",
     topics: [
       "Node.js Event Loop & libuv",
@@ -403,7 +403,7 @@ const DOMAINS = [
     id: "golang",
     title: "Go (Golang) Developer",
     description: "Goroutines, channels, interfaces, context & high-throughput services",
-    icon: "🐹",
+    icon: "golang",
     focus: "Go, goroutines, channels, select, context, interfaces, gRPC, profiling",
     topics: [
       "Go Types, Structs & Interfaces",
@@ -419,7 +419,7 @@ const DOMAINS = [
     id: "rust",
     title: "Rust Systems Engineer",
     description: "Ownership, borrowing, lifetimes, traits, async Tokio & memory safety",
-    icon: "🦀",
+    icon: "rust",
     focus: "Rust, ownership, borrow checker, lifetimes, traits, Result/Option, Tokio, Cargo",
     topics: [
       "Ownership, Borrowing & Lifetimes",
@@ -435,7 +435,7 @@ const DOMAINS = [
     id: "csharp-dotnet",
     title: "C# & .NET Developer",
     description: "ASP.NET Core, LINQ, async/await, Entity Framework & dependency injection",
-    icon: "🟣",
+    icon: "csharp-dotnet",
     focus: "C#, .NET 8, ASP.NET Core, LINQ, async/await, EF Core, DI, xUnit",
     topics: [
       "C# OOP, Records & Pattern Matching",
@@ -451,7 +451,7 @@ const DOMAINS = [
     id: "kotlin",
     title: "Kotlin Developer",
     description: "Null safety, coroutines, Flow, Ktor/Spring & multiplatform patterns",
-    icon: "🎯",
+    icon: "kotlin",
     focus: "Kotlin, null safety, coroutines, Flow, sealed classes, extension functions, JVM",
     topics: [
       "Null Safety & Smart Casts",
@@ -467,7 +467,7 @@ const DOMAINS = [
     id: "swift-ios",
     title: "Swift & iOS Developer",
     description: "SwiftUI, UIKit, ARC memory management, Combine & Swift Concurrency",
-    icon: "🍎",
+    icon: "swift-ios",
     focus: "Swift, SwiftUI, UIKit, ARC, actors, async/await, CoreData, Xcode Instruments",
     topics: [
       "Swift Value Types, Protocols & Optionals",
@@ -483,7 +483,7 @@ const DOMAINS = [
     id: "flutter",
     title: "Flutter & Dart Developer",
     description: "Widget tree, state management, Isolates, animations & native channels",
-    icon: "💙",
+    icon: "flutter",
     focus: "Flutter, Dart, widgets, Riverpod, Bloc, async/Isolates, platform channels",
     topics: [
       "Dart Language & Null Safety",
@@ -499,7 +499,7 @@ const DOMAINS = [
     id: "php-laravel",
     title: "PHP & Laravel Developer",
     description: "Modern PHP 8, Eloquent ORM, queues, middleware & REST API architecture",
-    icon: "🐘",
+    icon: "php-laravel",
     focus: "PHP 8, Laravel, Eloquent, service container, queues, Blade, Pest/PHPUnit",
     topics: [
       "Modern PHP 8 Types & OOP",
@@ -515,7 +515,7 @@ const DOMAINS = [
     id: "ruby-rails",
     title: "Ruby on Rails Developer",
     description: "ActiveRecord, MVC conventions, Sidekiq jobs, RSpec & API design",
-    icon: "💎",
+    icon: "ruby-rails",
     focus: "Ruby, Rails, ActiveRecord, Sidekiq, RSpec, Hotwire, PostgreSQL",
     topics: [
       "Ruby Blocks, Procs & Metaprogramming",
@@ -531,7 +531,7 @@ const DOMAINS = [
     id: "sql-database",
     title: "SQL & Relational Database Engineer",
     description: "Query planning, indexing, normalization, locking & window functions",
-    icon: "🗄️",
+    icon: "sql-database",
     focus: "PostgreSQL, MySQL, SQL, B-Tree indexes, EXPLAIN ANALYZE, ACID, partitioning",
     topics: [
       "Joins, CTEs & Window Functions",
@@ -547,7 +547,7 @@ const DOMAINS = [
     id: "mongodb-nosql",
     title: "MongoDB & NoSQL Engineer",
     description: "Document modeling, aggregation pipelines, compound indexes & sharding",
-    icon: "🍃",
+    icon: "mongodb-nosql",
     focus: "MongoDB, Mongoose, aggregation framework, indexing, replica sets, sharding",
     topics: [
       "Document Schema Design (Embed vs Reference)",
@@ -563,7 +563,7 @@ const DOMAINS = [
     id: "system-design-arch",
     title: "System Design & Distributed Systems",
     description: "Load balancing, caching, consensus, queues, rate limiting & scale",
-    icon: "🏛️",
+    icon: "system-design-arch",
     focus: "Distributed systems, CAP theorem, consistent hashing, Kafka, Redis, CDN, SLOs",
     topics: [
       "Capacity Estimation & Requirements",
@@ -579,7 +579,7 @@ const DOMAINS = [
     id: "aws-cloud",
     title: "AWS Cloud Architect",
     description: "VPC, IAM, EC2, Lambda, S3, RDS, CloudFront & Well-Architected design",
-    icon: "☁️",
+    icon: "aws-cloud",
     focus: "AWS, IAM, VPC, EC2, ECS, Lambda, S3, RDS, DynamoDB, CloudWatch, Terraform",
     topics: [
       "IAM Least Privilege & VPC Networking",
@@ -595,7 +595,7 @@ const DOMAINS = [
     id: "kubernetes-docker",
     title: "Kubernetes & Containers Engineer",
     description: "Pods, deployments, services, Ingress, Helm, RBAC & cluster debugging",
-    icon: "🐳",
+    icon: "kubernetes-docker",
     focus: "Docker, Kubernetes, Pods, Deployments, Ingress, Helm, Prometheus, container security",
     topics: [
       "Docker Images, Layers & Multi-Stage Builds",
@@ -611,7 +611,7 @@ const DOMAINS = [
     id: "graphql-api",
     title: "GraphQL & API Gateway Engineer",
     description: "Schema design, resolvers, DataLoader, federation & API rate limiting",
-    icon: "🕸️",
+    icon: "graphql-api",
     focus: "GraphQL, Apollo, federation, DataLoader, N+1 prevention, REST/gRPC gateways",
     topics: [
       "Schema-First vs Code-First GraphQL",
@@ -627,7 +627,7 @@ const DOMAINS = [
     id: "llm-genai",
     title: "Generative AI & LLM Engineer",
     description: "RAG pipelines, embeddings, prompt engineering, agents & eval harnesses",
-    icon: "🧠",
+    icon: "llm-genai",
     focus: "LLMs, RAG, vector databases, embeddings, structured outputs, evals, guardrails",
     topics: [
       "Transformer Basics & Tokenization",
@@ -643,7 +643,7 @@ const DOMAINS = [
     id: "nlp-engineer",
     title: "Natural Language Processing (NLP) Engineer",
     description: "Tokenization, TF-IDF, sequence models, NER & semantic similarity",
-    icon: "📝",
+    icon: "nlp-engineer",
     focus: "NLP, TF-IDF, cosine similarity, embeddings, NER, text classification, HuggingFace",
     topics: [
       "Text Normalization & Tokenization",
@@ -659,7 +659,7 @@ const DOMAINS = [
     id: "computer-vision",
     title: "Computer Vision Engineer",
     description: "CNNs, object detection, segmentation, OpenCV & edge inference",
-    icon: "👁️",
+    icon: "computer-vision",
     focus: "OpenCV, PyTorch, CNNs, YOLO, ViT, image augmentation, ONNX, TensorRT",
     topics: [
       "Image Processing & OpenCV Fundamentals",
@@ -675,7 +675,7 @@ const DOMAINS = [
     id: "data-engineering",
     title: "Data Engineer (ETL & Spark)",
     description: "Batch/streaming pipelines, Spark, Airflow, data lakes & warehouse modeling",
-    icon: "🔀",
+    icon: "data-engineering",
     focus: "Apache Spark, Airflow, Kafka, dbt, BigQuery, Snowflake, Parquet, dimensional modeling",
     topics: [
       "ETL vs ELT & Pipeline Orchestration",
@@ -691,7 +691,7 @@ const DOMAINS = [
     id: "blockchain-web3",
     title: "Blockchain & Smart Contracts Developer",
     description: "Solidity, EVM internals, gas optimization, audits & Web3 integration",
-    icon: "⛓️",
+    icon: "blockchain-web3",
     focus: "Solidity, EVM, ERC-20/721, Foundry/Hardhat, reentrancy, gas optimization",
     topics: [
       "Blockchain Consensus & Cryptography",
@@ -707,7 +707,7 @@ const DOMAINS = [
     id: "embedded-iot",
     title: "Embedded Systems & IoT Engineer",
     description: "C/C++ firmware, RTOS, SPI/I2C/UART, interrupts & power management",
-    icon: "🔌",
+    icon: "embedded-iot",
     focus: "Embedded C, FreeRTOS, SPI, I2C, UART, DMA, interrupts, MQTT, firmware OTA",
     topics: [
       "Bare-Metal C & Memory-Mapped I/O",
@@ -723,7 +723,7 @@ const DOMAINS = [
     id: "game-dev",
     title: "Game Developer (Unity / C++)",
     description: "Game loops, physics, ECS, shaders, frame pacing & memory budgets",
-    icon: "🎮",
+    icon: "game-dev",
     focus: "Unity, C#, Unreal, C++, game loop, vectors/quaternions, shaders, profiling",
     topics: [
       "Game Loop, Delta Time & Frame Pacing",
@@ -739,7 +739,7 @@ const DOMAINS = [
     id: "sre-reliability",
     title: "Site Reliability Engineer (SRE)",
     description: "SLIs/SLOs, error budgets, incident response, chaos & capacity planning",
-    icon: "📟",
+    icon: "sre-reliability",
     focus: "SLIs, SLOs, error budgets, Prometheus, Grafana, OpenTelemetry, incident management",
     topics: [
       "SLIs, SLOs & Error Budgets",
@@ -755,7 +755,7 @@ const DOMAINS = [
     id: "security-appsec",
     title: "Application Security (AppSec) Engineer",
     description: "OWASP Top 10, threat modeling, SAST/DAST, auth hardening & secure SDLC",
-    icon: "🛡️",
+    icon: "security-appsec",
     focus: "OWASP Top 10, threat modeling, XSS, CSRF, SSRF, SQLi, IDOR, OAuth2, JWT",
     topics: [
       "OWASP Top 10 & Injection Prevention",
@@ -771,7 +771,7 @@ const DOMAINS = [
     id: "product-manager",
     title: "Technical Product Manager",
     description: "Product strategy, PRDs, prioritization, metrics, A/B tests & roadmaps",
-    icon: "🧭",
+    icon: "product-manager",
     focus: "Product discovery, PRDs, RICE prioritization, North Star metrics, A/B testing, APIs",
     topics: [
       "Product Discovery & User Research",
@@ -787,7 +787,7 @@ const DOMAINS = [
     id: "ui-ux-design",
     title: "UI/UX & Product Designer",
     description: "Design systems, information architecture, accessibility & usability testing",
-    icon: "✒️",
+    icon: "ui-ux-design",
     focus: "Figma, design tokens, WCAG AA, wireframing, user flows, usability testing, prototyping",
     topics: [
       "User Research & Journey Mapping",
@@ -837,7 +837,7 @@ function resolveDomain(raw) {
     title,
     label: title,
     description: `Technical interview focused on ${title}`,
-    icon: "✨",
+    icon: "custom",
     focus: `core concepts of ${title}`,
     topics: [
       `${title} Fundamentals`,
