@@ -3,7 +3,7 @@
 import React, { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Eye, EyeOff } from "lucide-react";
+import { Check, Circle, Eye, EyeOff } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import "../login/page.css";
 
@@ -361,9 +361,30 @@ function ResetPasswordInner() {
               className="mt-2 space-y-1 text-xs text-gray-600 dark:text-gray-300"
               aria-live="polite"
             >
-              <li>{passwordHasMinimumLength ? "✓" : "•"} At least 8 characters</li>
-              <li>{passwordHasLetter ? "✓" : "•"} At least one letter</li>
-              <li>{passwordHasNumber ? "✓" : "•"} At least one number</li>
+              <li className="flex items-center gap-1.5">
+                {passwordHasMinimumLength ? (
+                  <Check size={12} strokeWidth={2.5} className="text-emerald-600" aria-hidden="true" />
+                ) : (
+                  <Circle size={8} className="text-gray-400" aria-hidden="true" />
+                )}
+                At least 8 characters
+              </li>
+              <li className="flex items-center gap-1.5">
+                {passwordHasLetter ? (
+                  <Check size={12} strokeWidth={2.5} className="text-emerald-600" aria-hidden="true" />
+                ) : (
+                  <Circle size={8} className="text-gray-400" aria-hidden="true" />
+                )}
+                At least one letter
+              </li>
+              <li className="flex items-center gap-1.5">
+                {passwordHasNumber ? (
+                  <Check size={12} strokeWidth={2.5} className="text-emerald-600" aria-hidden="true" />
+                ) : (
+                  <Circle size={8} className="text-gray-400" aria-hidden="true" />
+                )}
+                At least one number
+              </li>
             </ul>
           </div>
 

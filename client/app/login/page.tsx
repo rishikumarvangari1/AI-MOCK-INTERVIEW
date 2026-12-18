@@ -4,6 +4,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/Authcontent";
+import { BrandLogo } from "@/components/BrandLogo";
 import "./page.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -71,8 +72,8 @@ function LoginFormContent() {
       <div className="login-background-shape shape-three" aria-hidden="true" />
 
       <section className="login-card" aria-labelledby="login-heading">
-        <div className="login-logo">
-          <span>AI</span>
+        <div className="mb-4 flex justify-center">
+          <BrandLogo size="lg" />
         </div>
 
         <div className="login-heading">
@@ -158,7 +159,7 @@ function LoginFormContent() {
         <p className="mt-2 text-center text-xs text-gray-600">
           Don&apos;t have an account?{" "}
           <Link
-            href="/register"
+            href={nextPath ? `/register?next=${encodeURIComponent(safeNext)}` : "/register"}
             className="font-semibold text-blue-600 hover:text-blue-700"
           >
             Create a free account

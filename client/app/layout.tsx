@@ -2,10 +2,12 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import Script from "next/script";
+import { ArrowUp, Mail } from "lucide-react";
 import "./globals.css";
 
 import Navbar from "@/components/Navbar";
 import AIAssistantWidget from "@/components/AIAssistantWidget";
+import { BrandLogo, GitHubLogo, LinkedInLogo, XLogo } from "@/components/BrandLogo";
 import { AuthProvider } from "@/context/Authcontent";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { cn } from "@/lib/utils";
@@ -111,9 +113,9 @@ type FooterGroup = {
 };
 
 type SocialLink = {
+  id: "github" | "linkedin" | "x" | "email";
   label: string;
   href: string;
-  text: string;
 };
 
 type LegalLink = {
@@ -166,10 +168,10 @@ const footerGroups: FooterGroup[] = [
 ];
 
 const socialLinks: SocialLink[] = [
-  { label: "GitHub", href: "https://github.com", text: "GH" },
-  { label: "LinkedIn", href: "https://www.linkedin.com", text: "in" },
-  { label: "X (Twitter)", href: "https://x.com", text: "X" },
-  { label: "Email us", href: "mailto:support@mockinterview.ai", text: "✉" },
+  { id: "github", label: "GitHub", href: "https://github.com" },
+  { id: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com" },
+  { id: "x", label: "X (Twitter)", href: "https://x.com" },
+  { id: "email", label: "Email us", href: "mailto:support@mockinterview.ai" },
 ];
 
 const legalLinks: LegalLink[] = [
@@ -215,7 +217,7 @@ function FooterBrand() {
   return (
     <div className="site-footer__brand">
       <Link href="/" className="site-footer__logo">
-        <span className="site-footer__logo-icon">AI</span>
+        <BrandLogo size="md" />
 
         <span className="site-footer__logo-text">
           <strong>{SITE_SHORT_NAME}</strong>
@@ -244,6 +246,13 @@ function FooterBrand() {
    FOOTER: SOCIAL BUTTONS
 ===================================================== */
 
+function renderSocialIcon(id: SocialLink["id"]) {
+  if (id === "github") return <GitHubLogo size={15} />;
+  if (id === "linkedin") return <LinkedInLogo size={14} />;
+  if (id === "x") return <XLogo size={14} />;
+  return <Mail size={15} strokeWidth={2} aria-hidden="true" />;
+}
+
 function FooterSocial() {
   return (
     <div className="site-footer__social" aria-label="Social links">
@@ -261,7 +270,7 @@ function FooterSocial() {
               ? { target: "_blank", rel: "noopener noreferrer" }
               : {})}
           >
-            {social.text}
+            {renderSocialIcon(social.id)}
           </a>
         );
       })}
@@ -337,9 +346,7 @@ function FooterBottom() {
       <p className="site-footer__tagline">{SITE_TAGLINE}</p>
 
       <a href="#top" className="footer-top-btn">
-        <span className="footer-top-btn__icon" aria-hidden="true">
-          ↑
-        </span>
+        <ArrowUp size={13} strokeWidth={2.2} className="footer-top-btn__icon" aria-hidden="true" />
         Back to top
       </a>
     </div>

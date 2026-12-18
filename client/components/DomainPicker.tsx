@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowRight, X } from "lucide-react";
 import { DOMAINS, type Domain } from "@/lib/domains";
+import { DomainLogo } from "@/components/DomainLogo";
 
 type DomainPickerProps = {
   open: boolean;
   onClose: () => void;
+  onSelectDomain?: (domain: Domain) => void;
 };
 
 function DomainCard({
@@ -32,9 +35,11 @@ function DomainCard({
           : "border-gray-200 bg-white hover:border-blue-300 hover:bg-blue-50/30 dark:border-slate-800 dark:bg-slate-800/70 dark:hover:border-slate-700 dark:hover:bg-slate-800"
       }`}
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gray-50 text-xl shadow-xs ring-1 ring-gray-200/80 transition-transform duration-200 group-hover:scale-110 dark:bg-slate-700 dark:ring-slate-600">
-        {domain.icon}
-      </span>
+      <DomainLogo
+        domainId={domain.id}
+        size="md"
+        className="transition-transform duration-200 group-hover:scale-110"
+      />
 
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold tracking-tight text-gray-900 transition-colors group-hover:text-blue-600 dark:text-slate-100 dark:group-hover:text-blue-400">
@@ -46,20 +51,20 @@ function DomainCard({
         </span>
       </span>
 
-      <span
-        className={`text-sm transition-transform duration-200 group-hover:translate-x-0.5 ${
+      <ArrowRight
+        size={15}
+        aria-hidden="true"
+        className={`shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 ${
           highlighted
             ? "text-blue-600 dark:text-blue-400"
-            : "text-gray-300 group-hover:text-blue-500 dark:text-slate-600 dark:group-hover:text-blue-400"
+            : "text-gray-500 group-hover:text-blue-600 dark:text-slate-400 dark:group-hover:text-blue-400"
         }`}
-      >
-        →
-      </span>
+      />
     </button>
   );
 }
 
-export default function DomainPicker({ open, onClose }: DomainPickerProps) {
+export default function DomainPicker({ open, onClose, onSelectDomain }: DomainPickerProps) {
   const router = useRouter();
   const [highlightedId, setHighlightedId] = useState<string>(DOMAINS[0].id);
   const [search, setSearch] = useState("");
@@ -84,6 +89,10 @@ export default function DomainPicker({ open, onClose }: DomainPickerProps) {
 
   function handleSelect(domain: Domain) {
     onClose();
+    if (onSelectDomain) {
+      onSelectDomain(domain);
+      return;
+    }
     router.push(`/dashboard/interview?domain=${domain.id}`);
   }
 
@@ -131,7 +140,7 @@ export default function DomainPicker({ open, onClose }: DomainPickerProps) {
             aria-label="Close"
             className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 text-sm font-bold text-gray-500 transition hover:bg-gray-200 hover:text-gray-800 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-100"
           >
-            ✕
+            <X size={16} strokeWidth={2} aria-hidden="true" />
           </button>
         </div>
 

@@ -1,16 +1,24 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/Authcontent";
+import { BrandLogo } from "@/components/BrandLogo";
 import "../login/page.css";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function RegisterPage() {
+function RegisterFormContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { register, isLoggedIn, isLoading } = useAuth();
+
+  const nextPath = searchParams.get("next");
+  const safeNext =
+    nextPath && nextPath.startsWith("/") && !nextPath.startsWith("//")
+      ? nextPath
+      : "/dashboard";
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -23,9 +31,9 @@ export default function RegisterPage() {
 
   useEffect(() => {
     if (!isLoading && isLoggedIn) {
-      router.replace("/dashboard");
+      router.replace(safeNext);
     }
-  }, [isLoading, isLoggedIn, router]);
+  }, [isLoading, isLoggedIn, router, safeNext]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -63,6 +71,9 @@ export default function RegisterPage() {
     try {
       setLoading(true);
       await register(trimmedName, trimmedEmail, password);
+      if (safeNext !== "/dashboard") {
+        router.replace(safeNext);
+      }
     } catch (err) {
       setError(
         err instanceof Error
@@ -81,8 +92,8 @@ export default function RegisterPage() {
       <div className="login-background-shape shape-three" aria-hidden="true" />
 
       <section className="login-card" aria-labelledby="register-heading">
-        <div className="login-logo">
-          <span>AI</span>
+        <div className="mb-4 flex justify-center">
+          <BrandLogo size="lg" />
         </div>
 
         <div className="login-heading">
@@ -212,7 +223,7 @@ export default function RegisterPage() {
         <p className="mt-5 text-center text-xs text-gray-600">
           Already have an account?{" "}
           <Link
-            href="/login"
+            href={nextPath ? `/login?next=${encodeURIComponent(safeNext)}` : "/login"}
             className="font-semibold text-blue-600 hover:text-blue-700"
           >
             Sign in
@@ -225,5 +236,19 @@ export default function RegisterPage() {
         </div>
       </section>
     </main>
+  );
+}
+
+export default function RegisterPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="flex min-h-[60vh] items-center justify-center bg-gray-50">
+          <p className="text-sm text-gray-500">Loading registration...</p>
+        </main>
+      }
+    >
+      <RegisterFormContent />
+    </Suspense>
   );
 }
