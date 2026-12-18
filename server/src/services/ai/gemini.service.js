@@ -55,12 +55,15 @@ async function callGemini({
 
   for (const model of candidates) {
     const cleanModel = model.replace(/^models\//, "");
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent?key=${apiKey}`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${cleanModel}:generateContent`;
 
     try {
       const response = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
         body: JSON.stringify(payload),
         signal: AbortSignal.timeout(timeoutMs),
       });
@@ -72,8 +75,14 @@ async function callGemini({
         const msg = data.error?.message || `Gemini API returned status ${status}.`;
 
         // If deprecated or not found, try next candidate model
-        if (status === 404 || status === 400 && msg.includes("no longer available")) {
+        if (status === 404 || (status === 400 && msg.includes("no longer available"))) {
           logger.warn("gemini_model_fallback", { model: cleanModel, message: msg });
+          const fallbackErr = new Error(msg);
+          fallbackErr.code = "AI_PROVIDER_ERROR";
+          fallbackErr.provider = "gemini";
+          fallbackErr.statusCode = status;
+          fallbackErr.retryable = false;
+          lastError = fallbackErr;
           continue;
         }
 

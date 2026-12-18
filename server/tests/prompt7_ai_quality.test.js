@@ -118,6 +118,20 @@ describe("Prompt 7 — AI Provider Resilience, Prompt Safety & Evaluation Qualit
       (err) => err.code === "AI_INVALID_API_KEY" && err.retryable === false
     );
 
+    global.fetch = async (url, init) => {
+      assert.equal(String(url).includes("key="), false);
+      assert.equal(init.headers["x-goog-api-key"], "test-mock-gemini-key-123456");
+      return {
+        ok: false,
+        status: 404,
+        json: async () => ({ error: { message: "Model not found" } }),
+      };
+    };
+    await assert.rejects(
+      () => callGemini({ system: "s", messages: [{ role: "user", content: "hi" }] }),
+      (err) => err.statusCode === 404 && err.message === "Model not found"
+    );
+
     global.fetch = async () => ({
       ok: false,
       status: 429,

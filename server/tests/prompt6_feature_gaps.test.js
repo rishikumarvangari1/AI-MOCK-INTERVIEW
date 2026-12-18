@@ -20,6 +20,7 @@ describe("Prompt 6 — Authenticated Change Password & Admin Interview Monitorin
 
   before(async () => {
     mongod = await MongoMemoryServer.create({
+      binary: { version: process.env.MONGOMS_VERSION || "8.2.6" },
       instance: { dbName: "prompt6_feature_gaps_test" },
     });
     await mongoose.connect(mongod.getUri("prompt6_feature_gaps_test"));

@@ -110,8 +110,8 @@ function getConfig() {
     smtpPassword: (process.env.SMTP_PASSWORD || "").trim(),
     smtpFrom: (process.env.SMTP_FROM || "").trim(),
     smtpFromName: (process.env.SMTP_FROM_NAME || "AI Mock Interview").trim(),
-      emailApiUrl: (process.env.EMAIL_API_URL || "").trim(),
-      emailApiSecret: (process.env.EMAIL_API_SECRET || "").trim(),
+    emailApiUrl: (process.env.EMAIL_API_URL || "").trim(),
+    emailApiSecret: (process.env.EMAIL_API_SECRET || "").trim(),
   };
 }
 
@@ -175,10 +175,16 @@ function validateConfig(options = {}) {
     !isPlaceholderValue(config.smtpHost) &&
     !isPlaceholderValue(config.smtpUser) &&
     !isPlaceholderValue(config.smtpPassword);
+  const hasAppsScript =
+    Boolean(config.emailApiUrl) &&
+    Boolean(config.emailApiSecret) &&
+    !isPlaceholderValue(config.emailApiUrl) &&
+    !isPlaceholderValue(config.emailApiSecret);
+  const emailConfigured = hasSmtp || hasAppsScript;
 
-  if (!hasSmtp) {
+  if (!emailConfigured) {
     warnings.push(
-      "SMTP email is not configured (SMTP_HOST, SMTP_USER, SMTP_PASSWORD). Live password-reset email delivery requires valid SMTP credentials."
+      "Email delivery is not configured (SMTP_HOST/SMTP_USER/SMTP_PASSWORD or EMAIL_API_URL/EMAIL_API_SECRET). Live password-reset email delivery requires valid email credentials."
     );
   }
 
@@ -193,7 +199,7 @@ function validateConfig(options = {}) {
       openrouter: hasOpenRouter,
       primary: config.aiPrimaryProvider,
     },
-    smtpConfigured: hasSmtp,
+    smtpConfigured: emailConfigured,
   };
 }
 

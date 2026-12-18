@@ -20,6 +20,7 @@ describe("Prompt 2 — Adaptive Engine, AI Recruiter Simulator & Peer Challenge 
 
   before(async () => {
     mongod = await MongoMemoryServer.create({
+      binary: { version: process.env.MONGOMS_VERSION || "8.2.6" },
       instance: { dbName: "prompt2_advanced_test" },
     });
     await mongoose.connect(mongod.getUri("prompt2_advanced_test"));

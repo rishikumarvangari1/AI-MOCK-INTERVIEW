@@ -13,8 +13,8 @@
 | **Learning Platform (50 Domains, 18 Languages, 59 Labs)** | **COMPLETED** | `476` 14-section lessons/modules (`350` domain + `126` language), `59` 14-section practical labs, 5-tier examples, assessment-gated `attempted`/`completed`/`mastered` |
 | **Educational AI Assistant** | **COMPLETED** | 20 teaching capabilities, `depth` control, `LessonProgress` context, truthful `aiGenerated` / `faq_fallback` reporting, `prompt12` tests + Playwright PASS |
 | **Frontend & Backend Regression + Local Load** | **COMPLETED** | `172 / 172` server tests (`31` suites), `50 × 3` domains, `30 / 30` evals, `tsc` + `eslint` + `next build --webpack` (`61/61` routes), `26/26` Playwright E2E, `autocannon` `3,720` reqs / `p95=16ms` |
-| **Actual SMTP Inbox Delivery** | **NOT VERIFIED** | `validateConfig` shows `smtpConfigured: true`; no authorized test mailbox provided in offline sandbox (missing-SMTP `{ sent: false }` verified) |
-| **Live External AI Providers & MongoDB Atlas** | **NOT VERIFIED** | `validateConfig` shows `gemini/groq/openrouter/mongoUriSet: true`; live external network calls not executed in offline sandbox |
+| **Actual SMTP Inbox Delivery** | **COMPLETED** | Live `SMTP_VERIFY_OK` + live `sendPasswordResetEmail` (`sent: true`, `recipientDomain: gmail.com`) succeeded to configured owner mailbox |
+| **Live External AI Providers & MongoDB Atlas** | **COMPLETED** | Live networked checks passed: MongoDB Atlas (`Connected & Ping OK`), Gemini (`OK.`), Groq (`OK`), OpenRouter (`OK`) |
 | **Live Production Deployment (Vercel + Render)** | **BLOCKED** | Explicitly prohibited by project instructions (*Do not commit, push, or deploy*) |
 | **Optional Low-Severity Repo Hygiene** | **PARTIAL** | 2 historical `.bak` files remain in `server/src/services/` (harmless, excluded from execution); signup email verification & 2FA remain optional future enhancements |
 

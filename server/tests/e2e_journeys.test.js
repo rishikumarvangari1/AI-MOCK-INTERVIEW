@@ -18,6 +18,7 @@ describe("End-to-End User Journeys (MongoMemoryServer)", () => {
 
   before(async () => {
     mongod = await MongoMemoryServer.create({
+      binary: { version: process.env.MONGOMS_VERSION || "8.2.6" },
       instance: { dbName: "e2e_journeys_test" },
     });
     await mongoose.connect(mongod.getUri("e2e_journeys_test"));

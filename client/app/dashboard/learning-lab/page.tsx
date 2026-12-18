@@ -126,6 +126,20 @@ interface DomainModuleItem {
   analogy: string;
   terminology: TerminologyItem[];
   workedExample: string;
+  practicalExamples?: Array<{
+    level: string;
+    title: string;
+    scenario: string;
+    expectedOutcome: string;
+  }>;
+  debuggingExercise?: {
+    prompt: string;
+    diagnosisHint: string;
+    fixSummary: string;
+  };
+  miniProject?: string;
+  summary?: string;
+  nextLesson?: string;
   objectives: string[];
   commonMistakes: string[];
   exercisePrompt: string;
@@ -178,6 +192,23 @@ export default function LearningLabPage() {
   const [domainDetail, setDomainDetail] = useState<DomainDetail | null>(null);
   const [domainLevel, setDomainLevel] = useState<CurriculumLevelId>("absolute-beginner");
   const [domainQuizChoice, setDomainQuizChoice] = useState<number | null>(null);
+  const [domainTutorReply, setDomainTutorReply] = useState("");
+  const [domainTutorLoading, setDomainTutorLoading] = useState(false);
+  const [domainMcqAnswers, setDomainMcqAnswers] = useState<Record<number, number>>({});
+  const [domainShortAnswer, setDomainShortAnswer] = useState("");
+  const [domainAssessmentResult, setDomainAssessmentResult] = useState<{
+    overallScore: number;
+    status: string;
+    mcqResults: Array<{ question: string; correct: boolean; explanation: string }>;
+    shortAnswerResult: {
+      score: number;
+      matchedConcepts: string[];
+      missingConcepts: string[];
+      howToImprove: string;
+    };
+    recommendedRevision: string[];
+  } | null>(null);
+  const [domainAssessing, setDomainAssessing] = useState(false);
   const [domainLoading, setDomainLoading] = useState(false);
   const [code, setCode] = useState("");
   const [consoleOutput, setConsoleOutput] = useState("");
@@ -643,11 +674,13 @@ export default function LearningLabPage() {
                     </div>
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs text-slate-500 dark:text-slate-400">
-                        {currentDomainModule.completed
-                          ? "✅ Module verified & completed"
-                          : domainQuizPassed
-                            ? "Quiz passed — ready to mark complete"
-                            : "Select the correct answer above to unlock completion"}
+                        {currentDomainModule.mastered
+                          ? `★ Mastered (Best: ${currentDomainModule.bestScore || 100}%)`
+                          : currentDomainModule.completed
+                            ? `✅ Module verified & completed (Best: ${currentDomainModule.bestScore || 70}%)`
+                            : domainQuizPassed
+                              ? "Quiz passed — ready to mark complete"
+                              : "Select the correct answer above to unlock completion"}
                       </span>
                       <button
                         type="button"
@@ -659,6 +692,187 @@ export default function LearningLabPage() {
                       </button>
                     </div>
                   </div>
+
+                  {currentDomainModule.practicalExamples?.length ? (
+                    <div className="mt-5 border-t border-slate-200 pt-4 dark:border-slate-800">
+                      <h3 className="text-xs font-bold uppercase text-slate-500 dark:text-slate-400">
+                        5-Tier Practical Examples ({currentDomainModule.practicalExamples.length})
+                      </h3>
+                      <div className="mt-2 grid gap-3 md:grid-cols-2">
+                        {currentDomainModule.practicalExamples.map((ex, eIdx) => (
+                          <div key={eIdx} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs dark:border-slate-700 dark:bg-slate-800/40">
+                            <p className="font-bold text-slate-800 dark:text-slate-200">{ex.title}</p>
+                            <p className="mt-1 text-slate-700 dark:text-slate-300">{ex.scenario}</p>
+                            <p className="mt-1 text-[11px] text-emerald-700 dark:text-emerald-300">
+                              <strong>Expected:</strong> {ex.expectedOutcome}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
+
+                  {(currentDomainModule.debuggingExercise || currentDomainModule.miniProject) && (
+                    <div className="mt-4 grid gap-3 md:grid-cols-2">
+                      {currentDomainModule.debuggingExercise && (
+                        <div className="rounded-xl border border-amber-200/80 bg-amber-50/50 p-3.5 text-xs dark:border-amber-900/50 dark:bg-amber-950/20">
+                          <p className="font-bold uppercase text-amber-800 dark:text-amber-300">Debugging Scenario</p>
+                          <p className="mt-1 text-slate-700 dark:text-slate-300">{currentDomainModule.debuggingExercise.prompt}</p>
+                          <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">
+                            <strong>Hint:</strong> {currentDomainModule.debuggingExercise.diagnosisHint}
+                          </p>
+                        </div>
+                      )}
+                      {currentDomainModule.miniProject && (
+                        <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs dark:border-slate-700 dark:bg-slate-800/40">
+                          <p className="font-bold uppercase text-slate-500 dark:text-slate-400">Mini-Project & Summary</p>
+                          <p className="mt-1 text-slate-700 dark:text-slate-300">{currentDomainModule.miniProject}</p>
+                          {currentDomainModule.summary && (
+                            <p className="mt-1 text-[11px] text-slate-600 dark:text-slate-400">{currentDomainModule.summary}</p>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="mt-5 rounded-xl border border-indigo-200/80 bg-indigo-50/40 p-4 dark:border-indigo-900/50 dark:bg-indigo-950/20">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h4 className="text-xs font-bold uppercase text-indigo-800 dark:text-indigo-300">
+                        AI Domain Tutor (Learn From Scratch or Deep Dive)
+                      </h4>
+                      <div className="flex flex-wrap gap-1.5">
+                        {([
+                          ["beginner", "Teach From Scratch"],
+                          ["intermediate", "Practical Example"],
+                          ["advanced", "Advanced Trade-Offs"],
+                        ] as const).map(([dMode, label]) => (
+                          <button
+                            key={dMode}
+                            type="button"
+                            disabled={domainTutorLoading}
+                            onClick={async () => {
+                              try {
+                                setDomainTutorLoading(true);
+                                setDomainTutorReply("");
+                                const res = await apiRequest<{ reply: string; source: string }>("/api/assistant/chat", {
+                                  method: "POST",
+                                  body: {
+                                    message: `Teach me "${currentDomainModule.topic}" in ${domainDetail.title} at a ${dMode} level with an example and common mistake.`,
+                                    depth: dMode,
+                                    pageContext: "/dashboard/learning-lab",
+                                    learningContext: { trackId: domainDetail.domainId, topic: currentDomainModule.topic },
+                                  },
+                                });
+                                setDomainTutorReply(res.reply);
+                              } catch (err) {
+                                setDomainTutorReply(err instanceof Error ? err.message : "AI Tutor unavailable.");
+                              } finally {
+                                setDomainTutorLoading(false);
+                              }
+                            }}
+                            className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    {domainTutorLoading && (
+                      <p className="mt-2 text-xs text-indigo-700 dark:text-indigo-300">Preparing explanation...</p>
+                    )}
+                    {domainTutorReply && (
+                      <p className="mt-2 whitespace-pre-wrap rounded-lg border border-indigo-200 bg-white p-3 text-xs text-slate-800 dark:border-indigo-800 dark:bg-slate-900 dark:text-slate-200">
+                        {domainTutorReply}
+                      </p>
+                    )}
+                  </div>
+
+                  {currentDomainModule.shortAnswerQuestion && (
+                    <div className="mt-4 rounded-xl border border-emerald-200/80 bg-emerald-50/30 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/20">
+                      <h4 className="text-xs font-bold uppercase text-emerald-800 dark:text-emerald-300">
+                        Full Module Mastery Assessment (Objective + Short Answer)
+                      </h4>
+                      {currentDomainModule.knowledgeChecks?.map((kc, qIdx) => (
+                        <div key={qIdx} className="mt-2.5">
+                          <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                            Q{qIdx + 1}. {kc.question}
+                          </p>
+                          <div className="mt-1 flex flex-wrap gap-2">
+                            {kc.options.map((opt, oIdx) => (
+                              <button
+                                key={oIdx}
+                                type="button"
+                                onClick={() => setDomainMcqAnswers((prev) => ({ ...prev, [qIdx]: oIdx }))}
+                                className={`rounded-lg border px-2.5 py-1 text-xs ${
+                                  domainMcqAnswers[qIdx] === oIdx
+                                    ? "border-indigo-600 bg-indigo-600 text-white"
+                                    : "border-slate-200 bg-white text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                                }`}
+                              >
+                                {opt}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                      <label className="mt-3 block text-xs font-semibold text-slate-800 dark:text-slate-200">
+                        Short Answer: {currentDomainModule.shortAnswerQuestion.prompt}
+                      </label>
+                      <textarea
+                        rows={3}
+                        value={domainShortAnswer}
+                        onChange={(e) => setDomainShortAnswer(e.target.value)}
+                        placeholder="Write 1–3 sentences explaining the topic, tool usage, and verification..."
+                        className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white p-2.5 text-xs text-slate-800 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                      />
+                      <button
+                        type="button"
+                        disabled={domainAssessing}
+                        onClick={async () => {
+                          const checks = currentDomainModule.knowledgeChecks || [currentDomainModule.quiz];
+                          const answersArr = checks.map((_, idx) => domainMcqAnswers[idx] ?? -1);
+                          if (answersArr.some((a) => a < 0)) {
+                            setError("Please answer all knowledge check questions above.");
+                            return;
+                          }
+                          try {
+                            setDomainAssessing(true);
+                            setError("");
+                            const res = await apiRequest<typeof domainAssessmentResult>("/api/learning-lab/assess", {
+                              method: "POST",
+                              body: {
+                                trackType: "domain",
+                                trackId: domainDetail.domainId,
+                                itemId: currentDomainModule.id,
+                                mcqAnswers: answersArr,
+                                shortAnswer: domainShortAnswer,
+                              },
+                            });
+                            setDomainAssessmentResult(res);
+                            await loadDomainList();
+                            await loadDomainDetail(domainDetail.domainId);
+                          } catch (err) {
+                            setError(err instanceof Error ? err.message : "Module assessment failed.");
+                          } finally {
+                            setDomainAssessing(false);
+                          }
+                        }}
+                        className="mt-3 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                      >
+                        {domainAssessing ? "Evaluating..." : "Submit Module Mastery Assessment"}
+                      </button>
+                      {domainAssessmentResult && (
+                        <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3 text-xs dark:border-slate-700 dark:bg-slate-900">
+                          <p className="font-bold text-slate-900 dark:text-slate-100">
+                            Score: {domainAssessmentResult.overallScore}% — Status: {domainAssessmentResult.status.toUpperCase()}
+                          </p>
+                          <p className="mt-1 text-slate-700 dark:text-slate-300">
+                            {domainAssessmentResult.shortAnswerResult.howToImprove}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
             </section>

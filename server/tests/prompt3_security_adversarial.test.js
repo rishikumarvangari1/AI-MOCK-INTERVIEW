@@ -21,6 +21,7 @@ describe("Prompt 3 — Adversarial Security & Identity Verification", () => {
 
   before(async () => {
     mongod = await MongoMemoryServer.create({
+      binary: { version: process.env.MONGOMS_VERSION || "8.2.6" },
       instance: { dbName: "prompt3_security_test" },
     });
     await mongoose.connect(mongod.getUri("prompt3_security_test"));

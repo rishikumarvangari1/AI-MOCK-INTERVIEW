@@ -16,6 +16,7 @@ describe("Prompt 9 — Security Headers, JWT Algorithm Pinning, Malformed Payloa
 
   before(async () => {
     mongod = await MongoMemoryServer.create({
+      binary: { version: process.env.MONGOMS_VERSION || "8.2.6" },
       instance: { dbName: "prompt9_security_test" },
     });
     await mongoose.connect(mongod.getUri("prompt9_security_test"));

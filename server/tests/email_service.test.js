@@ -279,4 +279,38 @@ describe("Password reset email delivery", () => {
       }
     }
   });
+
+  it("handles non-JSON Apps Script error responses cleanly without throwing SyntaxError", async () => {
+    const envKeys = ["EMAIL_API_URL", "EMAIL_API_SECRET", "FRONTEND_URL", "CLIENT_URL"];
+    const previousEnv = Object.fromEntries(envKeys.map((key) => [key, process.env[key]]));
+    const originalFetch = global.fetch;
+
+    try {
+      process.env.EMAIL_API_URL = "https://script.google.com/macros/s/test/exec";
+      process.env.EMAIL_API_SECRET = "test-apps-script-secret";
+      process.env.FRONTEND_URL = "https://interview.example.test";
+      process.env.CLIENT_URL = "https://interview.example.test";
+      global.fetch = async () => ({
+        ok: false,
+        status: 502,
+        text: async () => "<html>Bad Gateway</html>",
+      });
+
+      await assert.rejects(
+        () =>
+          sendPasswordResetEmail({
+            to: "student@example.com",
+            name: "Rishi",
+            otp: "482915",
+          }),
+        (err) => err.message.includes("status 502")
+      );
+    } finally {
+      global.fetch = originalFetch;
+      for (const key of envKeys) {
+        if (previousEnv[key] === undefined) delete process.env[key];
+        else process.env[key] = previousEnv[key];
+      }
+    }
+  });
 });

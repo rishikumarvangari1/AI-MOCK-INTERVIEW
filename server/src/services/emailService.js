@@ -238,10 +238,18 @@ async function sendEmailViaAppsScript(config, mail) {
     signal: AbortSignal.timeout(25000),
   });
 
-  const result = await response.json();
+  const rawBody = await response.text();
+  let result = null;
+  try {
+    result = rawBody ? JSON.parse(rawBody) : null;
+  } catch {
+    result = null;
+  }
 
   if (!response.ok || result?.success !== true) {
-    throw new Error("Google Apps Script email service rejected the request.");
+    throw new Error(
+      `Google Apps Script email service rejected the request (status ${response.status}).`
+    );
   }
 
   return { accepted: [mail.to] };

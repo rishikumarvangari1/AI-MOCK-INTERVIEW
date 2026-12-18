@@ -23,7 +23,9 @@ function response() {
 }
 
 before(async () => {
-  mongoServer = await MongoMemoryServer.create();
+  mongoServer = await MongoMemoryServer.create({
+    binary: { version: process.env.MONGOMS_VERSION || "8.2.6" },
+  });
   await mongoose.connect(mongoServer.getUri(), {
     dbName: "partf-knowledge-base-tests",
   });

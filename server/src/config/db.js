@@ -36,6 +36,9 @@ async function startLocalDevMongo() {
   }
 
   localMongoServer = await MongoMemoryServer.create({
+    binary: {
+      version: process.env.MONGOMS_VERSION || "8.2.6",
+    },
     instance: {
       dbName: "ai_mock_interview",
     },
