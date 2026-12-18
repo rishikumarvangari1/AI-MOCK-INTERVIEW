@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Sparkles } from "lucide-react";
 
 const PALETTES = [
   { id: "indigo", label: "Indigo (Default)", hex: "#4F46E5" },
@@ -48,10 +49,10 @@ export default function AccentPalettePicker() {
   return (
     <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <h2 className="text-sm font-bold text-gray-900 dark:text-white">
-        Accent Colour Personalisation (WCAG AA)
+        Accent Colour
       </h2>
       <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">
-        Choose from 6 high-contrast palettes for buttons and focus rings.
+        Choose your preferred accent palette for buttons and highlights.
       </p>
       <div className="mt-4 flex flex-wrap gap-2.5">
         {PALETTES.map((p) => (
@@ -83,13 +84,14 @@ export default function AccentPalettePicker() {
           <button
             type="button"
             onClick={() => chooseAiTheme("neural")}
-            className={`rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
               aiTheme === "neural"
                 ? "border-indigo-600 bg-indigo-50 text-indigo-800 dark:border-indigo-400 dark:bg-indigo-950/60 dark:text-indigo-200"
                 : "border-gray-200 text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:text-slate-300"
             }`}
           >
-            ✨ AI Neural Glow
+            <Sparkles size={13} strokeWidth={2} aria-hidden="true" />
+            AI Neural Glow
           </button>
           <button
             type="button"

@@ -10,8 +10,23 @@ import {
   useSyncExternalStore,
 } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import {
+  AlertTriangle,
+  Camera,
+  Clock,
+  Info,
+  Maximize2,
+  Mic,
+  Play,
+  ShieldCheck,
+  Sparkles,
+  Square,
+  Volume2,
+} from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { DOMAINS, resolveDomain } from "@/lib/domains";
+import { BrandLogo } from "@/components/BrandLogo";
+import { DomainLogo } from "@/components/DomainLogo";
 import ResultsDashboard from "@/app/interview/ResultsDashboard";
 
 type Phase =
@@ -825,10 +840,10 @@ function InterviewSessionInner() {
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
-                Live AI Mock Interview Studio · 10-Question Assessment
+                Mock Interview Studio
               </p>
               <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-gray-900">
-                Configure Your Live Interview Session
+                Configure Your Interview
               </h1>
             </div>
             <Link
@@ -875,16 +890,17 @@ function InterviewSessionInner() {
             className="mt-6 space-y-6 rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8"
           >
             {/* Instant Top Quick-Start Bar */}
-            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-blue-50 to-cyan-50 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-indigo-200 bg-gradient-to-r from-indigo-50 via-blue-50 to-cyan-50 p-4 dark:border-indigo-800/60 dark:from-indigo-950/60 dark:via-slate-900 dark:to-cyan-950/50">
               <div className="flex items-center gap-3">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-2xl shadow-sm">
-                  {selectedDomainMeta?.icon || "✨"}
-                </span>
+                <DomainLogo
+                  domainId={selectedDomain === "custom" ? "custom" : selectedDomainMeta?.id || selectedDomain}
+                  size="lg"
+                />
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-300">
                     Ready to Begin
                   </p>
-                  <p className="text-sm font-extrabold text-gray-900">
+                  <p className="text-sm font-extrabold text-gray-900 dark:text-white">
                     {activeDomainLabel} · {questionCount} Questions · {timeLimitMinutes}m Timer
                   </p>
                 </div>
@@ -912,9 +928,10 @@ function InterviewSessionInner() {
                 </button>
                 <button
                   type="submit"
-                  className="rounded-full bg-indigo-600 px-6 py-3 text-xs font-bold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 px-6 py-3 text-xs font-bold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700"
                 >
-                  ▶ Start Live {questionCount}-Question Interview →
+                  <Play size={13} className="fill-current" aria-hidden="true" />
+                  Start Live {questionCount}-Question Interview →
                 </button>
               </div>
             </div>
@@ -968,7 +985,7 @@ function InterviewSessionInner() {
                         : "border-gray-200 bg-white hover:border-gray-300 dark:border-slate-800 dark:bg-slate-800/80 dark:hover:border-slate-700 dark:hover:bg-slate-800"
                     }`}
                   >
-                    <span className="text-xl">{domain.icon}</span>
+                    <DomainLogo domainId={domain.id} size="sm" />
                     <span className="min-w-0">
                       <span className="block text-xs font-bold text-gray-900 dark:text-slate-100">
                         {domain.title}
@@ -988,7 +1005,9 @@ function InterviewSessionInner() {
                       : "border-gray-300 bg-white hover:border-gray-400 dark:border-slate-700 dark:bg-slate-800/80 dark:hover:border-slate-600 dark:hover:bg-slate-800"
                   }`}
                 >
-                  <span className="text-xl">✨</span>
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/12 text-indigo-600 ring-1 ring-indigo-500/25 dark:bg-indigo-400/15 dark:text-indigo-300 dark:ring-indigo-400/30">
+                    <Sparkles size={16} strokeWidth={2} aria-hidden="true" />
+                  </span>
                   <span className="min-w-0">
                     <span className="block text-xs font-bold text-gray-900 dark:text-slate-100">
                       Custom Role / Domain
@@ -1163,25 +1182,15 @@ function InterviewSessionInner() {
               </span>
             </label>
 
-            {/* Transparent Rules & Privacy-Conscious Integrity Notice (Section 9) */}
+            {/* Session Rules */}
             <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-4 text-xs leading-5 text-indigo-950">
-              <p className="font-bold text-indigo-900">
-                🛡️ Live Interview Rules &amp; Transparent Integrity Policy
+              <p className="flex items-center gap-1.5 font-bold text-indigo-900">
+                <ShieldCheck size={15} strokeWidth={2} aria-hidden="true" />
+                Session Guidelines
               </p>
-              <ul className="mt-2 list-inside list-disc space-y-1 text-indigo-900/90">
-                <li>
-                  <strong>Collect-All-10 First:</strong> Exactly 10 questions are asked. No scores, correct answers, or AI feedback are revealed until you click <strong>Final Submit Interview</strong>.
-                </li>
-                <li>
-                  <strong>50% Semantic Weighted Evaluation:</strong> Answers are evaluated on Semantic Relevance (50%), Technical Correctness (20%), Completeness (15%), Clarity (10%), and Practical Application (5%).
-                </li>
-                <li>
-                  <strong>Server-Authoritative Timer &amp; Autosave:</strong> Drafts autosave continuously and refreshing the page will not reset your countdown clock.
-                </li>
-                <li>
-                  <strong>Privacy-Conscious Monitoring:</strong> Tab switches, window focus changes, full-screen exits, and copy/paste blocks are logged transparently in your integrity summary. We <strong>never</strong> secretly activate cameras or microphones, never record video, and never run facial recognition. Browser telemetry is informational and never auto-rejects candidates.
-                </li>
-              </ul>
+              <p className="mt-1.5 text-indigo-900/90">
+                Answers autosave as you go, and scores with model answers unlock once you submit all questions.
+              </p>
 
               <div className="mt-3 flex flex-col gap-2 border-t border-indigo-200/70 pt-3">
                 <label className="flex cursor-pointer items-center gap-2 font-semibold text-indigo-950">
@@ -1191,7 +1200,7 @@ function InterviewSessionInner() {
                     onChange={(e) => setRulesAcknowledged(e.target.checked)}
                     className="h-4 w-4 rounded border-indigo-300 text-indigo-600"
                   />
-                  I understand the 10-question assessment rules and transparent integrity monitoring.
+                  I&apos;m ready to start this timed interview session.
                 </label>
 
                 <label className="flex cursor-pointer items-center gap-2 text-[11px] text-indigo-800">
@@ -1201,7 +1210,7 @@ function InterviewSessionInner() {
                     onChange={(e) => setAllowPasteAccommodation(e.target.checked)}
                     className="h-3.5 w-3.5 rounded border-indigo-300 text-indigo-600"
                   />
-                  Accessibility accommodation: enable assistive paste tools (still logged transparently).
+                  Allow paste (for assistive tools)
                 </label>
               </div>
             </div>
@@ -1214,13 +1223,13 @@ function InterviewSessionInner() {
 
             <div className="flex flex-wrap items-center justify-between gap-4 border-t border-gray-100 pt-5">
               <p className="text-xs text-gray-500">
-                10 progressive questions · {timeLimitMinutes}m server timer · Full 8-chart AI report upon submission
+                {questionCount} questions · {timeLimitMinutes}m timer · Full AI feedback report
               </p>
               <button
                 type="submit"
                 className="rounded-full bg-indigo-600 px-7 py-3 text-xs font-bold text-white shadow-md shadow-indigo-200 transition hover:bg-indigo-700"
               >
-                Start Live 10-Question Interview →
+                Start Live {questionCount}-Question Interview →
               </button>
             </div>
           </form>
@@ -1243,16 +1252,14 @@ function InterviewSessionInner() {
         {/* SECTION 16 HEADER */}
         <header className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-3.5 shadow-sm">
           <div className="flex flex-wrap items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-cyan-500 text-sm font-extrabold text-white">
-              AI
-            </span>
+            <BrandLogo size="md" />
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-sm font-extrabold text-gray-900">
                   {interview.domainTitle}
                 </h1>
                 <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-700">
-                  Live Interview · No Early Answers
+                  Live Session
                 </span>
               </div>
               <p className="text-[11px] text-gray-500">
@@ -1271,21 +1278,23 @@ function InterviewSessionInner() {
           <div className="flex flex-wrap items-center gap-2.5">
             <div
               aria-live="polite"
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-extrabold tabular-nums ${
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-extrabold tabular-nums ${
                 isTimerLow
                   ? "animate-pulse border-red-300 bg-red-50 text-red-700"
                   : "border-gray-200 bg-gray-50 text-gray-800"
               }`}
             >
-              ⏱ {formatTimer(remainingSeconds)} left
+              <Clock size={13} strokeWidth={2.2} aria-hidden="true" />
+              {formatTimer(remainingSeconds)} left
             </div>
 
             <button
               type="button"
               onClick={() => void toggleFullscreen()}
-              className="rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
-              {isFullscreen ? "Exit Full-Screen" : "⛶ Full-Screen"}
+              <Maximize2 size={12} strokeWidth={2} aria-hidden="true" />
+              {isFullscreen ? "Exit Full-Screen" : "Full-Screen"}
             </button>
 
             <Link
@@ -1303,7 +1312,10 @@ function InterviewSessionInner() {
             role="alert"
             className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs text-amber-900"
           >
-            <span>⚠️ {integrityWarning}</span>
+            <span className="flex items-center gap-1.5">
+              <AlertTriangle size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+              {integrityWarning}
+            </span>
             <button
               type="button"
               onClick={() => setIntegrityWarning("")}
@@ -1316,8 +1328,11 @@ function InterviewSessionInner() {
 
         {/* Fallback Question Bank Banner */}
         {interview.questionSource === "fallback_bank" && (
-          <div className="mt-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs text-blue-900">
-            ℹ️ Questions loaded from the verified domain question bank while live question generation was temporarily busy.
+          <div className="mt-3 flex items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2 text-xs text-blue-900">
+            <Info size={14} strokeWidth={2} aria-hidden="true" className="shrink-0" />
+            <span>
+              Questions loaded from the verified domain question bank while live question generation was temporarily busy.
+            </span>
           </div>
         )}
 
@@ -1519,9 +1534,19 @@ function InterviewSessionInner() {
                     <button
                       type="button"
                       onClick={() => readQuestionAloud(currentQuestion.text)}
-                      className="rounded-full border border-gray-200 px-3 py-1 text-[11px] font-semibold text-gray-600 hover:bg-gray-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                      className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 px-3 py-1 text-[11px] font-semibold text-gray-600 hover:bg-gray-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                     >
-                      {speaking ? "⏹ Stop Reading" : "🔊 Read Aloud"}
+                      {speaking ? (
+                        <>
+                          <Square size={11} className="fill-current" aria-hidden="true" />
+                          Stop Reading
+                        </>
+                      ) : (
+                        <>
+                          <Volume2 size={13} strokeWidth={2} aria-hidden="true" />
+                          Read Aloud
+                        </>
+                      )}
                     </button>
                   </div>
 
@@ -1559,13 +1584,23 @@ function InterviewSessionInner() {
                       <button
                         type="button"
                         onClick={toggleVoiceDictation}
-                        className={`rounded-full px-3 py-1 text-[11px] font-semibold transition ${
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold transition ${
                           listening
                             ? "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300"
                             : "border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                         }`}
                       >
-                        {listening ? "⏹ Stop Voice" : "🎙️ Dictate Answer"}
+                        {listening ? (
+                          <>
+                            <Square size={11} className="fill-current" aria-hidden="true" />
+                            Stop Voice
+                          </>
+                        ) : (
+                          <>
+                            <Mic size={12} strokeWidth={2} aria-hidden="true" />
+                            Dictate Answer
+                          </>
+                        )}
                       </button>
                     )}
 
@@ -1820,9 +1855,16 @@ function InterviewSessionInner() {
                 <button
                   type="button"
                   onClick={() => void toggleCamera()}
-                  className="mt-2.5 w-full rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
-                  {cameraEnabled ? "Turn Off Camera" : "📷 Start Local Self-View"}
+                  {cameraEnabled ? (
+                    "Turn Off Camera"
+                  ) : (
+                    <>
+                      <Camera size={13} strokeWidth={2} aria-hidden="true" />
+                      Start Local Self-View
+                    </>
+                  )}
                 </button>
 
                 {cameraError && (

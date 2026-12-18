@@ -2,8 +2,10 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { ShieldCheck, X } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 import { useAuth } from "@/context/Authcontent";
+import { AssistantLogo } from "@/components/BrandLogo";
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -72,7 +74,7 @@ function FormattedMessage({ content }: { content: string }) {
                 return (
                   <code
                     key={sIdx}
-                    className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[11px] font-semibold text-indigo-700 dark:bg-slate-800 dark:text-indigo-300"
+                    className="rounded border border-slate-200 bg-slate-100 px-1 py-0.5 font-mono text-[11px] font-semibold text-indigo-700 dark:border-slate-700 dark:bg-slate-900 dark:text-indigo-300"
                   >
                     {sub.slice(1, -1)}
                   </code>
@@ -209,8 +211,8 @@ function AIAssistantInner() {
           {/* Header */}
           <div className="flex items-center justify-between bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-sm font-bold">
-                🤖
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-white/20 text-white">
+                <AssistantLogo size={18} />
               </div>
               <div>
                 <p className="text-xs font-bold leading-tight">
@@ -239,16 +241,19 @@ function AIAssistantInner() {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Close AI Assistant"
-                className="rounded-lg px-2 py-1 text-xs font-bold text-white hover:bg-white/15"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-white hover:bg-white/15"
               >
-                ✕
+                <X size={15} strokeWidth={2} aria-hidden="true" />
               </button>
             </div>
           </div>
 
           {isInterviewPage ? (
-            <div className="border-b border-amber-200 bg-amber-50 px-3.5 py-2 text-[11px] font-medium text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
-              🛡️ During an active interview, technical answers and reference solutions are disabled. Process help (timer, autosave, review, submit) remains available.
+            <div className="flex items-start gap-2 border-b border-amber-200 bg-amber-50 px-3.5 py-2 text-[11px] font-medium text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
+              <ShieldCheck size={14} strokeWidth={2} aria-hidden="true" className="mt-0.5 shrink-0" />
+              <span>
+                During an active interview, technical answers and reference solutions are disabled. Process help (timer, autosave, review, submit) remains available.
+              </span>
             </div>
           ) : (
             <div className="flex items-center justify-between gap-1 border-b border-gray-200 bg-white px-3.5 py-1.5 text-[10px] dark:border-slate-800 dark:bg-slate-900">
@@ -303,7 +308,7 @@ function AIAssistantInner() {
                   )}
                 </div>
                 {msg.timestamp && (
-                  <span className="mt-1 px-1 text-[10px] text-gray-400 dark:text-slate-500">
+                  <span className="mt-1 px-1 text-[10px] text-gray-500 dark:text-slate-400">
                     {formatMsgTime(msg.timestamp)}
                   </span>
                 )}
@@ -312,7 +317,7 @@ function AIAssistantInner() {
 
             {sending && (
               <div className="flex justify-start">
-                <div className="flex items-center gap-2 rounded-2xl border border-gray-200 bg-white px-3.5 py-2 text-xs text-gray-500 dark:border-slate-800 dark:bg-slate-800 dark:text-slate-400">
+                <div className="flex items-center gap-2 rounded-2xl border border-gray-200 bg-white px-3.5 py-2 text-xs text-gray-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                   <span className="inline-block h-2 w-2 animate-ping rounded-full bg-indigo-500" />
                   Thinking...
                 </div>
@@ -330,7 +335,7 @@ function AIAssistantInner() {
 
             {messages.length <= 2 && !sending && (
               <div className="pt-1">
-                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-400 dark:text-slate-500">
+                <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-gray-500 dark:text-slate-400">
                   Suggested questions
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -388,7 +393,7 @@ function AIAssistantInner() {
         aria-label={open ? "Close AI Assistant" : "Open AI Assistant"}
         className="ml-auto flex items-center gap-2 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-cyan-600 px-5 py-3 text-xs font-bold text-white shadow-xl transition hover:scale-105"
       >
-        <span aria-hidden="true">🤖</span>
+        <AssistantLogo size={17} />
         <span>{open ? "Close Assistant" : "AI Assistant"}</span>
       </button>
     </div>

@@ -15,6 +15,7 @@ import {
   Tooltip,
 } from "chart.js";
 import { Bar, Doughnut, Radar } from "react-chartjs-2";
+import { AlertTriangle, Check, CheckCircle2, Clock } from "lucide-react";
 
 type TopicStatus = "strong" | "average" | "weak";
 type FitKey = "excellent" | "good" | "moderate" | "needs-improvement";
@@ -397,15 +398,23 @@ export default function ResultsDashboard({
 
               <div className="mt-4 flex flex-wrap items-center gap-2">
                 <span
-                  className={`inline-block rounded-full px-4 py-1.5 text-xs font-extrabold tracking-wide ${
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-extrabold tracking-wide ${
                     selectionDecision === "RECOMMENDED"
                       ? "bg-emerald-400 text-emerald-950"
                       : "bg-amber-300 text-amber-950"
                   }`}
                 >
-                  {selectionDecision === "RECOMMENDED"
-                    ? "✓ RECOMMENDED"
-                    : "⚠ NEEDS IMPROVEMENT"}
+                  {selectionDecision === "RECOMMENDED" ? (
+                    <>
+                      <CheckCircle2 size={13} strokeWidth={2.5} aria-hidden="true" />
+                      RECOMMENDED
+                    </>
+                  ) : (
+                    <>
+                      <AlertTriangle size={13} strokeWidth={2.5} aria-hidden="true" />
+                      NEEDS IMPROVEMENT
+                    </>
+                  )}
                 </span>
                 <span className="inline-block rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-semibold text-white">
                   Level: {performanceBand}
@@ -1007,9 +1016,10 @@ export default function ResultsDashboard({
                           {dom.matchingSkills.map((s) => (
                             <span
                               key={s}
-                              className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800"
+                              className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-semibold text-emerald-800"
                             >
-                              ✓ {s}
+                              <Check size={10} strokeWidth={2.6} aria-hidden="true" />
+                              {s}
                             </span>
                           ))}
                         </div>
@@ -1051,18 +1061,13 @@ export default function ResultsDashboard({
                 </article>
               ))}
             </div>
-            <p className="mt-3 text-[11px] italic text-gray-500">
-              {alternativeDomains[0]?.disclaimer ||
-                "AI-estimated domain suitability based on responses observed in this 10-question session."}
-            </p>
           </Section>
         )}
 
-        {/* SECTION 10C: COLLAPSIBLE QUESTION-BY-QUESTION EVALUATION */}
         <Section
           className="mt-6"
-          title="Question-by-Question AI Evaluation (50% Semantic Rubric)"
-          subtitle="Click any question to expand/collapse detailed semantic match, technical accuracy, correct reference answer, and model response"
+          title="Question-by-Question Evaluation"
+          subtitle="Click any question to review your answer, score breakdown, and reference solution"
         >
           <div className="space-y-3">
             {interview.questions.map((question, index) => {
@@ -1248,8 +1253,9 @@ export default function ResultsDashboard({
                       >
                         {step.priority}
                       </span>
-                      <span className="rounded-full bg-white px-3 py-0.5 text-[11px] font-semibold text-gray-600 ring-1 ring-gray-200">
-                        ⏱ {step.duration}
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white px-3 py-0.5 text-[11px] font-semibold text-gray-600 ring-1 ring-gray-200">
+                        <Clock size={11} strokeWidth={2} aria-hidden="true" />
+                        {step.duration}
                       </span>
                     </div>
                   </div>
@@ -1283,16 +1289,12 @@ export default function ResultsDashboard({
         )}
 
         {/* FINAL RECOMMENDATIONS & TRANSPARENT DISCLAIMER */}
-        <Section className="mt-6" title="Final AI Recommendations">
+        <Section className="mt-6" title="Next Recommendations">
           <BulletList
             items={report.recommendations}
             empty="Keep practicing domain interviews regularly."
           />
         </Section>
-
-        <p className="mt-6 rounded-xl border border-gray-200 bg-white p-4 text-center text-[11px] leading-5 text-gray-500">
-          {report.disclaimer}
-        </p>
       </div>
     </main>
   );
