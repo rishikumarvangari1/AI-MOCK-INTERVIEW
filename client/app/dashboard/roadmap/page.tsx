@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { apiRequest } from "@/lib/api";
 
@@ -221,9 +222,10 @@ function RoadmapWorkspace() {
                 <button
                   type="button"
                   onClick={() => void updateStatus(nextTask.id, "done")}
-                  className="rounded-full bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-4 py-2 text-xs font-bold text-white hover:bg-blue-700"
                 >
-                  Mark Complete ✓
+                  Mark Complete
+                  <Check size={13} strokeWidth={2.5} aria-hidden="true" />
                 </button>
               </div>
             )}
@@ -301,7 +303,7 @@ function RoadmapWorkspace() {
                     >
                       <option value="todo">To Do</option>
                       <option value="in_progress">In Progress</option>
-                      <option value="done">Completed ✓</option>
+                      <option value="done">Completed</option>
                     </select>
                   </div>
                 </article>

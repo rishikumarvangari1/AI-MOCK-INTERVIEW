@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Star } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
 const GLOSSARY = [
@@ -130,16 +131,15 @@ export default function PlatformToolsPage() {
     <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          Integrations, Glossary &amp; Data Portability (Part G)
+          Integrations, Glossary &amp; Exports
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Paste-an-Email Assistant (F126), LinkedIn CSV Preview (F128), Searchable Glossary (F131), and Data Portability V2 Export (F134).
+          Email status parser, LinkedIn CSV preview, technical glossary, GitHub sync, and full data export.
         </p>
       </div>
 
-      {/* F126 Paste-an-Email */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F126: Paste-an-Email Status Assistant (No Inbox Access)</h2>
+        <h2 className="text-base font-semibold">Email Status Extractor</h2>
         <textarea rows={3} value={emailText} onChange={(e) => setEmailText(e.target.value)} placeholder="Paste a recruiter email snippet to extract stage, date, and time..." className="w-full rounded-lg border p-3 text-xs dark:border-slate-700 dark:bg-slate-950" />
         <button type="button" onClick={parseEmail} className="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white">Extract Proposal</button>
         {emailProposal && (
@@ -151,9 +151,8 @@ export default function PlatformToolsPage() {
         )}
       </section>
 
-      {/* F128 LinkedIn CSV Preview */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F128: LinkedIn Data Export CSV Preview</h2>
+        <h2 className="text-base font-semibold">LinkedIn CSV Preview</h2>
         <label className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
           <input type="checkbox" checked={includeSensitive} onChange={(e) => setIncludeSensitive(e.target.checked)} />
           Include sensitive columns (phone / address) — skipped by default
@@ -166,9 +165,8 @@ export default function PlatformToolsPage() {
         )}
       </section>
 
-      {/* F131 Glossary */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F131: Contextual Glossary</h2>
+        <h2 className="text-base font-semibold">Technical Glossary</h2>
         <input value={glossaryQuery} onChange={(e) => setGlossaryQuery(e.target.value)} placeholder="Search terms..." className="w-full rounded-lg border px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
         <ul className="space-y-2 text-xs">
           {filteredGlossary.map((g) => (
@@ -180,9 +178,8 @@ export default function PlatformToolsPage() {
         </ul>
       </section>
 
-      {/* F129 Public GitHub Sync */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F129: Public GitHub Profile Sync (Public Repos Only)</h2>
+        <h2 className="text-base font-semibold">Public GitHub Profile Sync</h2>
         <div className="flex gap-2">
           <input value={ghUser} onChange={(e) => setGhUser(e.target.value)} placeholder="GitHub username" className="rounded-lg border px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
           <button type="button" onClick={syncGithub} className="rounded-lg bg-blue-600 px-4 py-1.5 text-xs font-semibold text-white">Sync Public Repos</button>
@@ -193,16 +190,20 @@ export default function PlatformToolsPage() {
             {ghRepos.map((r) => (
               <a key={r.name} href={r.url} target="_blank" rel="noreferrer" className="rounded-lg border p-2.5 text-xs hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-950">
                 <p className="font-semibold text-blue-600">{r.name}</p>
-                <p className="text-slate-500">{r.language} • ★ {r.stars}</p>
+                <p className="flex items-center gap-1 text-slate-500">
+                  <span>{r.language}</span>
+                  <span>•</span>
+                  <Star size={12} className="text-amber-500" aria-hidden="true" />
+                  <span>{r.stars}</span>
+                </p>
               </a>
             ))}
           </div>
         )}
       </section>
 
-      {/* F133 Performance Insights */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F133: Question-Level Performance Insights</h2>
+        <h2 className="text-base font-semibold">Question-Level Performance Insights</h2>
         <button type="button" onClick={loadInsights} className="rounded-lg border px-3 py-1.5 text-xs font-semibold">Load My Insights</button>
         {insightsData && (
           <div className="rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-950">
@@ -214,9 +215,8 @@ export default function PlatformToolsPage() {
         )}
       </section>
 
-      {/* F130 Printable & Offline Study Bundle + F132 Speech Commands */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F130 &amp; F132: Offline Study Bundle &amp; Hands-Free Commands</h2>
+        <h2 className="text-base font-semibold">Offline Study Bundle &amp; Voice Commands</h2>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={downloadOfflineStudyBundle} className="rounded-lg border px-3 py-1.5 text-xs font-semibold">
             Download Offline HTML Bundle
@@ -230,9 +230,8 @@ export default function PlatformToolsPage() {
         {lastVoiceCmd && <p className="text-xs text-emerald-600">{lastVoiceCmd}</p>}
       </section>
 
-      {/* F134 Data Portability V2 */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F134: Data Portability V2 Export</h2>
+        <h2 className="text-base font-semibold">Full Data Export</h2>
         <button type="button" onClick={downloadFullExport} className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white dark:bg-slate-700">
           Download Full JSON Export Pack
         </button>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { Pin } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { apiRequest } from "@/lib/api";
 
@@ -88,7 +89,10 @@ export default function NotesPage() {
           {loading ? <div className="h-24 animate-pulse rounded-xl bg-slate-100 dark:bg-slate-800" /> : notes.map((n) => (
             <div key={n._id} className="rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">{n.pinned ? "📌 " : ""}{n.title}</h2>
+                <h2 className="flex items-center gap-1.5 text-sm font-bold text-slate-900 dark:text-slate-100">
+                  {n.pinned && <Pin size={14} strokeWidth={2} className="text-indigo-500" aria-hidden="true" />}
+                  {n.title}
+                </h2>
                 <div className="flex gap-3 text-xs">
                   <button type="button" onClick={() => void togglePin(n)} className="text-indigo-600 hover:underline dark:text-indigo-400">{n.pinned ? "Unpin" : "Pin"}</button>
                   <button type="button" onClick={() => void deleteNote(n._id)} className="text-red-600 hover:underline dark:text-red-400">Delete</button>

@@ -180,13 +180,12 @@ export default function AdvancedToolsPage() {
           Knowledge Base, Exports &amp; Integrations
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Personal RAG over your notes (F76), Portfolio &amp; LaTeX exports (F80–F81), Read-Only API Keys (F97), SSRF-safe Webhooks (F98), and ICS Calendar Feed (F99).
+          Search across your personal notes, export your portfolio or LaTeX resume, and manage API keys or calendar feeds.
         </p>
       </div>
 
-      {/* F76 Personal Knowledge Base */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F76: Personal Knowledge Base (Your Notes Only)</h2>
+        <h2 className="text-base font-semibold">Personal Knowledge Base</h2>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={indexNotes} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white">Index My Notes</button>
           <button type="button" onClick={deleteKb} className="rounded-lg border px-3 py-1.5 text-xs font-semibold">Delete My Index</button>
@@ -199,9 +198,8 @@ export default function AdvancedToolsPage() {
         {kbAnswer && <pre className="whitespace-pre-wrap rounded-lg bg-slate-50 p-3 text-xs dark:bg-slate-950">{kbAnswer}</pre>}
       </section>
 
-      {/* F80 & F81 Portfolio & LaTeX Export */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F80 &amp; F81: Portfolio HTML &amp; LaTeX Resume Export</h2>
+        <h2 className="text-base font-semibold">Portfolio HTML &amp; Resume Exports</h2>
         <div className="grid gap-2 md:grid-cols-2">
           <input value={portName} onChange={(e) => setPortName(e.target.value)} placeholder="Your Name" className="rounded-lg border px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
           <input value={portHeadline} onChange={(e) => setPortHeadline(e.target.value)} placeholder="Headline" className="rounded-lg border px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
@@ -227,9 +225,8 @@ export default function AdvancedToolsPage() {
         {latexOut && <pre className="max-h-40 overflow-auto rounded-lg bg-slate-950 p-3 text-xs text-emerald-200">{latexOut}</pre>}
       </section>
 
-      {/* F97, F98, F99 */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F97–F99: Personal API Keys, SSRF-Safe Webhooks &amp; ICS Feed</h2>
+        <h2 className="text-base font-semibold">Personal API Keys &amp; Calendar Feed</h2>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={createKey} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white">Create Read-Only API Key</button>
           <button type="button" onClick={createIcs} className="rounded-lg border px-3 py-1.5 text-xs font-semibold">Generate .ics Calendar Feed</button>

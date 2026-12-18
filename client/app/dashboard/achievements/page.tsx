@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { Lock, Trophy } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { apiRequest } from "@/lib/api";
 
@@ -44,7 +45,7 @@ export default function AchievementsPage() {
               Achievements & Milestones
             </h1>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-              Points and badges are awarded idempotently from real completed interviews, resumes, and lessons.
+              Earn points and badges as you complete interviews, resume reviews, and lessons.
             </p>
           </div>
           <div className="rounded-2xl border border-indigo-200 bg-indigo-50 px-5 py-3 text-center dark:border-indigo-900/50 dark:bg-indigo-950/40">
@@ -67,8 +68,12 @@ export default function AchievementsPage() {
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
-                    {badge.earned ? "🏆 " : "🔒 "}
+                  <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-slate-100">
+                    {badge.earned ? (
+                      <Trophy size={16} strokeWidth={2} className="text-amber-500" aria-hidden="true" />
+                    ) : (
+                      <Lock size={15} strokeWidth={2} className="text-slate-400" aria-hidden="true" />
+                    )}
                     {badge.title}
                   </h2>
                   <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400">

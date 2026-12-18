@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Check, Star } from "lucide-react";
 import { apiRequest } from "@/lib/api";
 
 type LabSummary = {
@@ -166,8 +167,14 @@ export default function StructuredPracticalLabs() {
               }`}
             >
               <span className="truncate">{lab.title}</span>
-              <span className="ml-2 shrink-0 text-[10px] opacity-80">
-                {lab.mastered ? "★" : lab.completed ? "✓" : lab.attempts > 0 ? `${lab.bestScore}%` : ""}
+              <span className="ml-2 flex shrink-0 items-center text-[10px] opacity-80">
+                {lab.mastered ? (
+                  <Star size={12} strokeWidth={2.2} className="fill-current" aria-label="Mastered" />
+                ) : lab.completed ? (
+                  <Check size={12} strokeWidth={2.5} aria-label="Completed" />
+                ) : lab.attempts > 0 ? (
+                  `${lab.bestScore}%`
+                ) : null}
               </span>
             </button>
           ))}

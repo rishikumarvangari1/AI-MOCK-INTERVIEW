@@ -12,7 +12,23 @@ import {
   Legend,
 } from "chart.js";
 import { Bar, Pie } from "react-chartjs-2";
+import {
+  AlertTriangle,
+  BarChart3,
+  Check,
+  CheckCircle2,
+  Download,
+  FilePenLine,
+  FileText,
+  History,
+  Mic,
+  Sparkles,
+  Target,
+  Upload,
+  type LucideIcon,
+} from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { DomainLogo } from "@/components/DomainLogo";
 import { apiRequest } from "@/lib/api";
 
 ChartJS.register(ArcElement, BarElement, CategoryScale, LinearScale, Tooltip, Legend);
@@ -472,16 +488,13 @@ function ResumeAnalyzerWorkspace() {
         <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-700 to-blue-800 px-8 py-9 text-white shadow-lg">
           <div className="relative flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider">
-                📄 First-Class Career Tool
-              </span>
-              <h1 className="mt-3 text-3xl font-extrabold tracking-tight">
-                AI Resume Analyzer & ATS Studio
+              <h1 className="text-3xl font-extrabold tracking-tight">
+                AI Resume Analyzer &amp; ATS Studio
               </h1>
               <p className="mt-2 text-sm leading-6 text-emerald-50">
-                Upload PDF, DOCX, or TXT resumes for ATS scoring, keyword gap
-                matching against real job descriptions, STAR bullet rewrites,
-                and side-by-side version comparison.
+                Upload PDF, DOCX, or TXT resumes for ATS scoring, job
+                description matching, STAR bullet rewrites, and version
+                comparison.
               </p>
             </div>
 
@@ -499,24 +512,27 @@ function ResumeAnalyzerWorkspace() {
                 type="button"
                 disabled={uploading}
                 onClick={() => fileInputRef.current?.click()}
-                className="rounded-full bg-white px-5 py-2.5 text-xs font-bold text-teal-800 shadow-md hover:bg-emerald-50 disabled:opacity-60 dark:bg-white dark:text-teal-900 dark:hover:bg-slate-100"
+                className="inline-flex items-center gap-1.5 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-teal-800 shadow-md hover:bg-emerald-50 disabled:opacity-60 dark:bg-white dark:text-teal-900 dark:hover:bg-slate-100"
               >
-                {uploading ? "Processing file..." : "⬆ Upload Resume (PDF / DOCX / TXT)"}
+                <Upload size={14} strokeWidth={2} aria-hidden="true" />
+                {uploading ? "Processing file..." : "Upload Resume (PDF / DOCX / TXT)"}
               </button>
 
               <Link
                 href="/dashboard/resume/builder"
-                className="rounded-full border border-white/30 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/20"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/20"
               >
-                ✍️ ATS Resume Builder
+                <FilePenLine size={14} strokeWidth={2} aria-hidden="true" />
+                ATS Resume Builder
               </Link>
 
               {resume && (
                 <Link
                   href={`/dashboard/interview?resumeId=${resume.id}`}
-                  className="rounded-full border border-white/30 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/20"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-5 py-2.5 text-xs font-semibold text-white hover:bg-white/20"
                 >
-                  🎤 Practice Interview from Resume →
+                  <Mic size={14} strokeWidth={2} aria-hidden="true" />
+                  Practice Interview from Resume →
                 </Link>
               )}
             </div>
@@ -549,8 +565,8 @@ function ResumeAnalyzerWorkspace() {
         ) : !resume ? (
           /* Empty State Upload Dropzone */
           <section className="mt-8 rounded-3xl border-2 border-dashed border-gray-300 bg-white p-12 text-center shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-3xl">
-              📄
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+              <FileText size={28} strokeWidth={1.8} aria-hidden="true" />
             </div>
             <h2 className="mt-4 text-lg font-bold text-gray-900">
               Upload your first resume to begin
@@ -614,13 +630,18 @@ function ResumeAnalyzerWorkspace() {
                   type="button"
                   disabled={analyzing}
                   onClick={() => void handleAnalyze()}
-                  className="rounded-full bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60"
                 >
-                  {analyzing
-                    ? "Running Deep AI Audit..."
-                    : ats?.analyzedAt
-                      ? "Re-run AI ATS Audit"
-                      : "✨ Run AI Deep ATS Audit"}
+                  {analyzing ? (
+                    "Running Deep AI Audit..."
+                  ) : ats?.analyzedAt ? (
+                    "Re-run AI ATS Audit"
+                  ) : (
+                    <>
+                      <Sparkles size={13} strokeWidth={2} aria-hidden="true" />
+                      Run AI Deep ATS Audit
+                    </>
+                  )}
                 </button>
 
                 {resume.analysis && (
@@ -637,20 +658,14 @@ function ResumeAnalyzerWorkspace() {
                       a.click();
                       URL.revokeObjectURL(url);
                     }}
-                    className="rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 bg-white px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
                   >
-                    ⬇ Download Report
+                    <Download size={13} strokeWidth={2} aria-hidden="true" />
+                    Download Report
                   </button>
                 )}
               </div>
             </section>
-
-            <p className="mt-3 text-[11px] text-gray-500">
-              <strong>Transparency Note:</strong> ATS compatibility scores are
-              estimates based on observable resume structure and keyword signals,
-              not guaranteed recruiter outcomes. Scanned image-only PDFs require
-              text-based exports when OCR is unavailable.
-            </p>
 
             {quantAnalysis && (
               <section className="mt-6 rounded-2xl border border-indigo-200 bg-white p-5 shadow-sm dark:border-indigo-900/50 dark:bg-slate-900">
@@ -748,34 +763,41 @@ function ResumeAnalyzerWorkspace() {
             >
               {(
                 [
-                  { id: "ats", label: "📊 ATS Quality & Skills" },
+                  { id: "ats", label: "ATS Quality & Skills", icon: BarChart3 },
                   {
                     id: "jd",
-                    label: `🎯 Job Description Matcher (${resume.jdMatches.length})`,
+                    label: `Job Description Matcher (${resume.jdMatches.length})`,
+                    icon: Target,
                   },
                   {
                     id: "rewrite",
-                    label: `✍️ AI Bullet Rewriter (${resume.rewrites.length})`,
+                    label: `AI Bullet Rewriter (${resume.rewrites.length})`,
+                    icon: FilePenLine,
                   },
                   {
                     id: "history",
-                    label: `🕘 Version History & Compare (${history.length})`,
+                    label: `Version History & Compare (${history.length})`,
+                    icon: History,
                   },
-                ] as Array<{ id: ResumeTab; label: string }>
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
-                    activeTab === tab.id
-                      ? "bg-gray-900 text-white"
-                      : "bg-white text-gray-600 ring-1 ring-gray-200 hover:bg-gray-100"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+                ] as Array<{ id: ResumeTab; label: string; icon: LucideIcon }>
+              ).map((tab) => {
+                const TabIcon = tab.icon;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                      activeTab === tab.id
+                        ? "bg-gray-900 text-white"
+                        : "bg-white text-gray-600 ring-1 ring-gray-200 hover:bg-gray-100"
+                    }`}
+                  >
+                    <TabIcon size={13} strokeWidth={2} aria-hidden="true" />
+                    {tab.label}
+                  </button>
+                );
+              })}
             </nav>
 
             {/* TAB 1: ATS QUALITY & PARSED PROFILE */}
@@ -846,20 +868,36 @@ function ResumeAnalyzerWorkspace() {
                       Structure Checks
                     </h4>
                     <ul className="mt-2 space-y-1.5 text-xs text-gray-600">
-                      <li>
-                        {resume.parsed?.contact.hasEmail ? "✅" : "⚠️"} Email
-                        address
+                      <li className="flex items-center gap-1.5">
+                        {resume.parsed?.contact.hasEmail ? (
+                          <CheckCircle2 size={14} className="text-emerald-600" aria-hidden="true" />
+                        ) : (
+                          <AlertTriangle size={14} className="text-amber-600" aria-hidden="true" />
+                        )}
+                        Email address
                       </li>
-                      <li>
-                        {resume.parsed?.contact.hasPhone ? "✅" : "⚠️"} Phone
-                        number
+                      <li className="flex items-center gap-1.5">
+                        {resume.parsed?.contact.hasPhone ? (
+                          <CheckCircle2 size={14} className="text-emerald-600" aria-hidden="true" />
+                        ) : (
+                          <AlertTriangle size={14} className="text-amber-600" aria-hidden="true" />
+                        )}
+                        Phone number
                       </li>
-                      <li>
-                        {resume.parsed?.contact.hasGithub ? "✅" : "⚠️"} GitHub
-                        link
+                      <li className="flex items-center gap-1.5">
+                        {resume.parsed?.contact.hasGithub ? (
+                          <CheckCircle2 size={14} className="text-emerald-600" aria-hidden="true" />
+                        ) : (
+                          <AlertTriangle size={14} className="text-amber-600" aria-hidden="true" />
+                        )}
+                        GitHub link
                       </li>
-                      <li>
-                        {resume.parsed?.contact.hasLinkedin ? "✅" : "⚠️"}{" "}
+                      <li className="flex items-center gap-1.5">
+                        {resume.parsed?.contact.hasLinkedin ? (
+                          <CheckCircle2 size={14} className="text-emerald-600" aria-hidden="true" />
+                        ) : (
+                          <AlertTriangle size={14} className="text-amber-600" aria-hidden="true" />
+                        )}
                         LinkedIn link
                       </li>
                     </ul>
@@ -947,8 +985,9 @@ function ResumeAnalyzerWorkspace() {
                   <div className="rounded-2xl border border-indigo-200 bg-white p-6 shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-bold text-gray-900">
-                          🎯 Recommended Career Domains Based on Your Resume
+                        <h3 className="flex items-center gap-1.5 text-sm font-bold text-gray-900">
+                          <Target size={15} className="text-indigo-600" aria-hidden="true" />
+                          Recommended Career Domains Based on Your Resume
                         </h3>
                         <p className="mt-0.5 text-xs text-gray-500">
                           Computed from observable skills and keywords extracted from your uploaded CV.
@@ -975,6 +1014,7 @@ function ResumeAnalyzerWorkspace() {
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
+                                <DomainLogo domainId={rec.domainId} size="sm" />
                                 {idx === 0 && (
                                   <span className="rounded-full bg-indigo-600 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
                                     Top Match
@@ -1009,9 +1049,10 @@ function ResumeAnalyzerWorkspace() {
                                     rec.supportingSkills.map((skill) => (
                                       <span
                                         key={skill}
-                                        className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800"
+                                        className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800"
                                       >
-                                        ✓ {skill}
+                                        <Check size={11} strokeWidth={2.5} aria-hidden="true" />
+                                        {skill}
                                       </span>
                                     ))
                                   ) : (
@@ -1181,9 +1222,10 @@ function ResumeAnalyzerWorkspace() {
                             {match.matchedKeywords.map((kw) => (
                               <span
                                 key={kw}
-                                className="rounded-full bg-green-50 px-2.5 py-0.5 text-[11px] font-semibold text-green-700"
+                                className="inline-flex items-center gap-1 rounded-full bg-green-50 px-2.5 py-0.5 text-[11px] font-semibold text-green-700"
                               >
-                                ✓ {kw}
+                                <Check size={11} strokeWidth={2.5} aria-hidden="true" />
+                                {kw}
                               </span>
                             ))}
                           </div>
@@ -1250,11 +1292,16 @@ function ResumeAnalyzerWorkspace() {
                   <button
                     type="submit"
                     disabled={rewriting}
-                    className="rounded-full bg-blue-600 px-6 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-blue-600 px-6 py-2.5 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-60"
                   >
-                    {rewriting
-                      ? "Generating Rewrites..."
-                      : "✨ Generate STAR Bullet Rewrites"}
+                    {rewriting ? (
+                      "Generating Rewrites..."
+                    ) : (
+                      <>
+                        <Sparkles size={13} strokeWidth={2} aria-hidden="true" />
+                        Generate STAR Bullet Rewrites
+                      </>
+                    )}
                   </button>
                 </form>
 

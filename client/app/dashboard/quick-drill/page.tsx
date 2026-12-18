@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Check, Volume2 } from "lucide-react";
 
 interface DrillQuestion {
   id: string;
@@ -108,9 +109,10 @@ export default function QuickDrillPage() {
           <button
             type="button"
             onClick={speakQuestion}
-            className="rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200"
           >
-            🔊 Read Aloud
+            <Volume2 size={13} strokeWidth={2} aria-hidden="true" />
+            Read Aloud
           </button>
         </div>
 
@@ -166,7 +168,10 @@ export default function QuickDrillPage() {
         {showKeyPoints && (
           <ul className="space-y-1 rounded-lg bg-emerald-50 p-3 text-xs text-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
             {current.keyPoints.map((kp) => (
-              <li key={kp}>✓ {kp}</li>
+              <li key={kp} className="flex items-center gap-1.5">
+                <Check size={12} strokeWidth={2.5} aria-hidden="true" className="shrink-0" />
+                <span>{kp}</span>
+              </li>
             ))}
           </ul>
         )}

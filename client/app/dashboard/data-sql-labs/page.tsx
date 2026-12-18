@@ -99,7 +99,7 @@ export default function DataSqlLabsPage() {
           SQL Playground, Data Analytics &amp; ML Labs
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          In-browser SQLite (`sql.js`) + lazy-loaded Pyodide (`v0.26.4`) Web Worker labs with Explain-Only fallback.
+          Practice SQL queries, data analysis, and introductory ML directly in your browser.
         </p>
       </div>
 
@@ -109,7 +109,7 @@ export default function DataSqlLabsPage() {
           onClick={() => setMode("sql")}
           className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${mode === "sql" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"}`}
         >
-          SQL Playground (F87)
+          SQL Playground
         </button>
         <button
           type="button"
@@ -121,7 +121,7 @@ export default function DataSqlLabsPage() {
           }}
           className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${mode === "pandas" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"}`}
         >
-          Data Analytics Lab (F85)
+          Data Analytics Lab
         </button>
         <button
           type="button"
@@ -133,7 +133,7 @@ export default function DataSqlLabsPage() {
           }}
           className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${mode === "ml" ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200"}`}
         >
-          Beginner ML Lab (F86)
+          Beginner ML Lab
         </button>
       </div>
 

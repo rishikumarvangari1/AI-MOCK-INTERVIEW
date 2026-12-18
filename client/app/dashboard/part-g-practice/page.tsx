@@ -140,26 +140,26 @@ export default function PartGPracticePage() {
     <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          Interview &amp; Communication Modes (Part G)
+          Interview &amp; Communication Practice
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Project Deep-Dive (F106), Viva Defence (F107), Solo AI GD (F108), Tell Me About Yourself (F110), Timed Solo Mock (F112), Round Templates (F113), and Non-Clinical Calm Toolkit (F115).
+          Project deep-dives, viva defence, group discussions, intros, timed drills, and calm prep tools.
         </p>
       </div>
 
       <div className="flex flex-wrap gap-2">
         {[
-          { id: "deepdive", label: "Project Deep-Dive (F106)" },
-          { id: "viva", label: "Viva Defence (F107)" },
-          { id: "gd", label: "Solo GD (F108)" },
-          { id: "intro", label: "60-90s Intro (F110)" },
-          { id: "mock", label: "Timed Mock (F112)" },
-          { id: "rounds", label: "Round Templates (F113)" },
-          { id: "toolkit", label: "Calm Toolkit (F115)" },
-          { id: "cases", label: "Cases & Guesstimate (F109)" },
-          { id: "english", label: "English Lab (F111)" },
-          { id: "experience", label: "Experience Log (F114)" },
-          { id: "daily", label: "Daily Question (F116)" },
+          { id: "deepdive", label: "Project Deep-Dive" },
+          { id: "viva", label: "Viva Defence" },
+          { id: "gd", label: "Solo GD" },
+          { id: "intro", label: "60-90s Intro" },
+          { id: "mock", label: "Timed Mock" },
+          { id: "rounds", label: "Round Templates" },
+          { id: "toolkit", label: "Calm Toolkit" },
+          { id: "cases", label: "Cases & Guesstimate" },
+          { id: "english", label: "English Lab" },
+          { id: "experience", label: "Experience Log" },
+          { id: "daily", label: "Daily Question" },
         ].map((t) => (
           <button
             key={t.id}
@@ -307,7 +307,7 @@ export default function PartGPracticePage() {
 
         {tab === "cases" && (
           <div className="space-y-3">
-            <h2 className="text-base font-semibold">Case Study &amp; Guesstimate Practice (F109)</h2>
+            <h2 className="text-base font-semibold">Case Study &amp; Guesstimate Practice</h2>
             {cases.map((c) => (
               <div key={c.id} className="rounded-lg border p-3 text-xs dark:border-slate-800">
                 <p className="font-bold">{c.title}</p>
@@ -321,7 +321,7 @@ export default function PartGPracticePage() {
 
         {tab === "english" && (
           <div className="space-y-3">
-            <h2 className="text-base font-semibold">Communication &amp; English Lab (F111)</h2>
+            <h2 className="text-base font-semibold">Communication &amp; English Lab</h2>
             {engExercises.map((ex) => (
               <div key={ex.id} className="space-y-2 rounded-lg border p-3 text-xs dark:border-slate-800">
                 <p className="font-semibold">{ex.prompt}</p>
@@ -350,7 +350,7 @@ export default function PartGPracticePage() {
 
         {tab === "experience" && (
           <div className="space-y-3">
-            <h2 className="text-base font-semibold">Private Interview Experience Log (F114)</h2>
+            <h2 className="text-base font-semibold">Private Interview Experience Log</h2>
             <form onSubmit={saveExperienceLog} className="space-y-2">
               <input value={expTitle} onChange={(e) => setExpTitle(e.target.value)} placeholder="Role & Round (e.g. Backend Technical Round)" className="w-full rounded-lg border px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
               <textarea rows={3} value={expNotes} onChange={(e) => setExpNotes(e.target.value)} placeholder="Questions remembered & what you would improve..." className="w-full rounded-lg border p-3 text-xs dark:border-slate-700 dark:bg-slate-950" />
@@ -368,7 +368,7 @@ export default function PartGPracticePage() {
 
         {tab === "daily" && (
           <div className="space-y-3">
-            <h2 className="text-base font-semibold">Daily Personal Question (F116 — Zero Streak Pressure)</h2>
+            <h2 className="text-base font-semibold">Daily Personal Question</h2>
             {dailyQ ? (
               <div className="rounded-lg border p-4 text-xs dark:border-slate-800">
                 <span className="rounded bg-blue-100 px-2 py-0.5 font-semibold text-blue-800 dark:bg-blue-900/50 dark:text-blue-200">{dailyQ.domain}</span>

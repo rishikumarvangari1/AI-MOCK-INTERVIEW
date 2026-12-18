@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Sparkles } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { apiRequest } from "@/lib/api";
 
@@ -178,9 +179,16 @@ function CareerHubWorkspace() {
             <button
               type="submit"
               disabled={generating}
-              className="rounded-full bg-gray-900 px-6 py-2.5 text-xs font-bold text-white hover:bg-gray-800 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gray-900 px-6 py-2.5 text-xs font-bold text-white hover:bg-gray-800 disabled:opacity-60"
             >
-              {generating ? "Updating Plan..." : "✨ Refresh AI Career Plan"}
+              {generating ? (
+                "Updating Plan..."
+              ) : (
+                <>
+                  <Sparkles size={13} strokeWidth={2} aria-hidden="true" />
+                  Refresh AI Career Plan
+                </>
+              )}
             </button>
           </form>
         </section>

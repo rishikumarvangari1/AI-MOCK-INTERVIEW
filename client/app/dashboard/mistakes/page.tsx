@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { apiRequest } from "@/lib/api";
 
@@ -71,7 +72,14 @@ export default function MistakesPage() {
               <div>
                 <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-bold uppercase text-slate-600 dark:bg-slate-800 dark:text-slate-300">{m.topic}</span>
                 <p className="mt-1 text-sm font-semibold text-slate-900 dark:text-slate-100">{m.question}</p>
-                <p className="text-[11px] text-slate-500">Good days: {m.goodDaysCount}/2 {m.graduated ? "• Graduated ✓" : ""}</p>
+                <p className="flex items-center gap-1 text-[11px] text-slate-500">
+                  <span>Good days: {m.goodDaysCount}/2</span>
+                  {m.graduated && (
+                    <span className="inline-flex items-center gap-1 font-semibold text-emerald-600">
+                      • Graduated <Check size={11} strokeWidth={2.5} aria-hidden="true" />
+                    </span>
+                  )}
+                </p>
               </div>
               {!m.graduated && (
                 <button type="button" onClick={() => void markGood(m._id)} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700">

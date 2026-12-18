@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
+import { KeyRound, LogOut, Moon, ShieldCheck, Sun } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { useTheme } from "@/context/ThemeContext";
 import { useAuth } from "@/context/Authcontent";
@@ -73,26 +74,28 @@ function SettingsWorkspace() {
               type="button"
               onClick={() => setTheme("light")}
               suppressHydrationWarning
-              className={`rounded-xl border px-5 py-3 text-xs font-bold transition ${
+              className={`inline-flex items-center gap-2 rounded-xl border px-5 py-3 text-xs font-bold transition ${
                 theme === "light"
                   ? "border-blue-500 bg-blue-50 text-blue-700"
                   : "border-gray-200 text-gray-600 hover:bg-gray-50"
               }`}
             >
-              ☀️ Light Theme
+              <Sun size={15} strokeWidth={2} aria-hidden="true" />
+              Light Theme
             </button>
 
             <button
               type="button"
               onClick={() => setTheme("dark")}
               suppressHydrationWarning
-              className={`rounded-xl border px-5 py-3 text-xs font-bold transition ${
+              className={`inline-flex items-center gap-2 rounded-xl border px-5 py-3 text-xs font-bold transition ${
                 theme === "dark"
                   ? "border-indigo-500 bg-indigo-950 text-indigo-200"
                   : "border-gray-200 text-gray-600 hover:bg-gray-50"
               }`}
             >
-              🌙 Dark Theme
+              <Moon size={15} strokeWidth={2} aria-hidden="true" />
+              Dark Theme
             </button>
           </div>
         </section>
@@ -110,22 +113,25 @@ function SettingsWorkspace() {
           <div className="mt-4 flex flex-wrap gap-3">
             <Link
               href="/forgot-password"
-              className="rounded-full border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
             >
-              🔑 Reset Password
+              <KeyRound size={13} strokeWidth={2} aria-hidden="true" />
+              Reset Password
             </Link>
             <Link
               href="/dashboard/profile"
-              className="rounded-full border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-gray-300 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-gray-50"
             >
-              🛡️ Privacy, Consent & Data Export
+              <ShieldCheck size={13} strokeWidth={2} aria-hidden="true" />
+              Privacy, Consent &amp; Data Export
             </Link>
             <button
               type="button"
               onClick={logout}
-              className="rounded-full border border-red-200 px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
+              className="inline-flex items-center gap-1.5 rounded-full border border-red-200 px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
             >
-              🚪 Sign Out
+              <LogOut size={13} strokeWidth={2} aria-hidden="true" />
+              Sign Out
             </button>
           </div>
 

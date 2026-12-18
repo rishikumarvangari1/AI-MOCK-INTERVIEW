@@ -3,19 +3,36 @@
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { DomainLogo } from "@/components/DomainLogo";
 import { DOMAINS } from "@/lib/domains";
 
 const QUICK_MODULES = [
   { title: "AI Mock Interview", href: "/dashboard/interview", category: "Practice" },
-  { title: "Resume Analyzer & Charts", href: "/dashboard/resume", category: "Resume" },
-  { title: "Programming Language & Excel Lab", href: "/dashboard/learning-lab", category: "Learning" },
+  { title: "Quick 5-Min Drills", href: "/dashboard/quick-drill", category: "Practice" },
   { title: "Company-Specific Prep", href: "/dashboard/company-prep", category: "Practice" },
   { title: "System Design Practice", href: "/dashboard/system-design", category: "Practice" },
+  { title: "Resume Analyzer & Charts", href: "/dashboard/resume", category: "Resume" },
+  { title: "ATS Resume Builder", href: "/dashboard/resume/builder", category: "Resume" },
+  { title: "ATS Simulator", href: "/dashboard/ats-simulator", category: "Resume" },
+  { title: "Tailor Workshop", href: "/dashboard/tailor-workshop", category: "Resume" },
+  { title: "Career Intelligence & Plan", href: "/dashboard/career", category: "Career" },
+  { title: "Job Matching & Tracker", href: "/dashboard/jobs", category: "Career" },
+  { title: "Skill Gap Analysis", href: "/dashboard/skills", category: "Career" },
+  { title: "Offer Comparison Calculator", href: "/dashboard/offer-calculator", category: "Career" },
+  { title: "Learning Roadmap", href: "/dashboard/roadmap", category: "Learning" },
+  { title: "Language & Excel Lab", href: "/dashboard/learning-lab", category: "Learning" },
+  { title: "Interactive Labs", href: "/dashboard/interactive-labs", category: "Learning" },
+  { title: "SQL, Data & ML Labs", href: "/dashboard/data-sql-labs", category: "Learning" },
+  { title: "Regex Lab", href: "/dashboard/regex-lab", category: "Learning" },
   { title: "SM-2 Flashcards", href: "/dashboard/flashcards", category: "Revision" },
+  { title: "STAR Story Bank", href: "/dashboard/stories", category: "Revision" },
+  { title: "Mistake Notebook", href: "/dashboard/mistakes", category: "Revision" },
   { title: "AI Study Planner", href: "/dashboard/study-planner", category: "Planning" },
+  { title: "Personal Notes & Bookmarks", href: "/dashboard/notes", category: "Planning" },
   { title: "GitHub Repo Review", href: "/dashboard/github-review", category: "Portfolio" },
-  { title: "My Activity & Audit Trail", href: "/dashboard/activity", category: "Account" },
   { title: "Achievements & Badges", href: "/dashboard/achievements", category: "Progress" },
+  { title: "Analytics & Score Trends", href: "/dashboard/analytics", category: "Progress" },
+  { title: "My Activity & Audit Trail", href: "/dashboard/activity", category: "Account" },
 ];
 
 export default function GlobalSearchPage() {
@@ -80,12 +97,15 @@ export default function GlobalSearchPage() {
               <Link
                 key={d.id}
                 href={`/dashboard/interview?domain=${encodeURIComponent(d.id)}`}
-                className="rounded-xl border border-slate-200 bg-white p-3 text-xs hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900"
+                className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-xs hover:border-indigo-400 dark:border-slate-800 dark:bg-slate-900"
               >
-                <span className="font-bold text-slate-900 dark:text-slate-100">
-                  {d.icon} {d.title}
-                </span>
-                <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{d.description}</p>
+                <DomainLogo domainId={d.id} size="sm" />
+                <div className="min-w-0">
+                  <span className="font-bold text-slate-900 dark:text-slate-100">
+                    {d.title}
+                  </span>
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">{d.description}</p>
+                </div>
               </Link>
             ))}
           </div>

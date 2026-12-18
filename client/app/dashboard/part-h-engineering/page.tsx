@@ -147,16 +147,15 @@ export default function PartHEngineeringPage() {
     <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          AI Engineering &amp; Learning Science (Part H)
+          AI &amp; Learning Lab
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          SSE Streaming with Cancel (F136), Cost-Aware Model Routing (F138), FSRS Scheduler (F174), and Confidence Calibration (F175).
+          Streaming responses, model routing, spaced repetition scheduling, and confidence calibration.
         </p>
       </div>
 
-      {/* F136 Streaming SSE */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F136: Streaming AI Response (SSE) with Cancel</h2>
+        <h2 className="text-base font-semibold">Streaming AI Response</h2>
         <div className="flex gap-2">
           <button type="button" onClick={startStream} disabled={streaming} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">
             Start Stream
@@ -170,9 +169,8 @@ export default function PartHEngineeringPage() {
         </p>
       </section>
 
-      {/* F138 Model Routing */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F138: Model Routing by Task &amp; Budget</h2>
+        <h2 className="text-base font-semibold">Model Routing by Task &amp; Budget</h2>
         <div className="flex flex-wrap gap-2">
           <select value={task} onChange={(e) => setTask(e.target.value)} className="rounded-lg border px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950">
             <option value="summarising">summarising (low-cost)</option>
@@ -188,9 +186,8 @@ export default function PartHEngineeringPage() {
         )}
       </section>
 
-      {/* F175 Confidence Calibration */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F175: Confidence Calibration Training</h2>
+        <h2 className="text-base font-semibold">Confidence Calibration Training</h2>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={() => setAttempts((a) => [...a, { confidence: "high", correct: true }])} className="rounded border px-2.5 py-1 text-xs">+ High / Correct</button>
           <button type="button" onClick={() => setAttempts((a) => [...a, { confidence: "high", correct: false }])} className="rounded border px-2.5 py-1 text-xs">+ High / Wrong</button>
@@ -203,9 +200,8 @@ export default function PartHEngineeringPage() {
         )}
       </section>
 
-      {/* F174 FSRS Scheduler */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F174: FSRS-Style Spaced Scheduler</h2>
+        <h2 className="text-base font-semibold">Spaced Repetition Scheduler</h2>
         <div className="flex flex-wrap gap-2">
           {(["again", "hard", "good", "easy"] as const).map((r) => (
             <button key={r} type="button" onClick={() => testFsrs(r)} className="rounded-lg border px-3 py-1.5 text-xs font-semibold uppercase">
@@ -221,9 +217,8 @@ export default function PartHEngineeringPage() {
         )}
       </section>
 
-      {/* F149 Skill Knowledge Graph & F151 Content Recommendations */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F149 &amp; F151: Skill Knowledge Graph &amp; Content Recommendations</h2>
+        <h2 className="text-base font-semibold">Skill Knowledge Graph &amp; Recommendations</h2>
         <div className="flex flex-wrap gap-2">
           <input value={startSkill} onChange={(e) => setStartSkill(e.target.value)} placeholder="Start skill (html)" className="rounded-lg border px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
           <input value={targetSkill} onChange={(e) => setTargetSkill(e.target.value)} placeholder="Target skill (react)" className="rounded-lg border px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
@@ -246,9 +241,8 @@ export default function PartHEngineeringPage() {
         )}
       </section>
 
-      {/* F163 Core Web Vitals RUM */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F163: Privacy-Friendly Core Web Vitals (Zero IP/User Storage)</h2>
+        <h2 className="text-base font-semibold">Core Web Vitals Summary</h2>
         <button type="button" onClick={loadVitals} className="rounded-lg border px-3 py-1.5 text-xs font-semibold">
           Load p75 Summary
         </button>

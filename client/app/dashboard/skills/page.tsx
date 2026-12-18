@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Clock } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { apiRequest } from "@/lib/api";
 
@@ -60,8 +61,9 @@ function SkillBucket({
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="font-bold text-gray-900">{item.skill}</span>
                 {item.estimatedTime && (
-                  <span className="text-[11px] text-gray-500">
-                    ⏱️ {item.estimatedTime}
+                  <span className="inline-flex items-center gap-1 text-[11px] text-gray-500">
+                    <Clock size={12} strokeWidth={2} aria-hidden="true" />
+                    {item.estimatedTime}
                   </span>
                 )}
               </div>
@@ -131,12 +133,12 @@ function SkillsWorkspace() {
       <div className="mx-auto max-w-6xl px-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-purple-600">
-              Evidence-Based Skill Gap Analysis
-            </p>
-            <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-gray-900">
-              Skill Inventory vs {data?.targetRole || "Target Role"}
+            <h1 className="text-2xl font-extrabold tracking-tight text-gray-900">
+              Skill Gaps — {data?.targetRole || "Target Role"}
             </h1>
+            <p className="mt-1 text-xs text-gray-500">
+              Based on your uploaded resume and interview history.
+            </p>
           </div>
 
           <Link
@@ -146,12 +148,6 @@ function SkillsWorkspace() {
             Open Learning Roadmap →
           </Link>
         </div>
-
-        {gap?.disclaimer && (
-          <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-3 text-xs text-blue-900">
-            <strong>Transparency Note:</strong> {gap.disclaimer}
-          </div>
-        )}
 
         {error && (
           <div role="alert" className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-xs text-red-700">

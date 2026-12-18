@@ -116,18 +116,17 @@ export default function LearningToolsPage() {
     <div className="mx-auto max-w-6xl space-y-6 p-4 md:p-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          Learning Tools, CS Revision &amp; Internship Log (Part G)
+          Revision &amp; Daily Study Log
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Teach It Back (F117), Core CS Revision Sheets (F119), Pomodoro Focus Timer (F121), and Daily Internship Report Builder (F123).
+          Focus timer, Feynman recall checks, CS revision sheets, syllabus tracking, and daily logs.
         </p>
       </div>
 
-      {/* F121 Pomodoro */}
       <section className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div>
-          <h2 className="text-base font-semibold">F121: Pomodoro Focus Mode</h2>
-          <p className="text-xs text-slate-500">Calm 25-minute focus timer — works offline with zero guilt messaging.</p>
+          <h2 className="text-base font-semibold">Pomodoro Focus Timer</h2>
+          <p className="text-xs text-slate-500">25-minute distraction-free study timer.</p>
         </div>
         <div className="flex items-center gap-3">
           <span className="font-mono text-2xl font-bold text-blue-600">{mins}:{secs}</span>
@@ -140,9 +139,8 @@ export default function LearningToolsPage() {
         </div>
       </section>
 
-      {/* F117 Teach It Back */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F117: &ldquo;Teach It Back&rdquo; (Feynman Method) — SQL Indexes</h2>
+        <h2 className="text-base font-semibold">&ldquo;Teach It Back&rdquo; (Feynman Method) — SQL Indexes</h2>
         <textarea rows={3} value={teachText} onChange={(e) => setTeachText(e.target.value)} placeholder="Explain in your own words how database indexes work and their trade-offs..." className="w-full rounded-lg border p-3 text-xs dark:border-slate-700 dark:bg-slate-950" />
         <button type="button" onClick={checkTeachBack} className="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white">Check Key Concepts</button>
         {teachResult && (
@@ -154,10 +152,9 @@ export default function LearningToolsPage() {
         )}
       </section>
 
-      {/* F119 Core CS Revision Sheets */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">F119: Core CS Revision Sheets (Sourced &amp; Dated)</h2>
+          <h2 className="text-base font-semibold">Core CS Revision Sheets</h2>
           <button type="button" onClick={() => window.print()} className="no-print rounded-lg border px-3 py-1 text-xs font-semibold">Print Sheets</button>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
@@ -173,10 +170,9 @@ export default function LearningToolsPage() {
         </div>
       </section>
 
-      {/* F118 Syllabus Tracker */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">F118: Syllabus &amp; Exam-Prep Tracker</h2>
+          <h2 className="text-base font-semibold">Syllabus &amp; Exam-Prep Tracker</h2>
           <span className="text-xs font-semibold text-blue-600">
             {Math.round((topics.filter((t) => t.status === "confident").length / Math.max(1, topics.length)) * 100)}% confident
           </span>
@@ -219,10 +215,9 @@ export default function LearningToolsPage() {
         </ul>
       </section>
 
-      {/* F122 Career Path Explorer */}
       {paths.length > 0 && (
         <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <h2 className="text-base font-semibold">F122: Career Path Explorer (Sourced, No Unsourced Salary Claims)</h2>
+          <h2 className="text-base font-semibold">Career Path Explorer</h2>
           <div className="grid gap-3 md:grid-cols-3">
             {paths.map((p) => (
               <div key={p.id} className="rounded-lg border p-3 text-xs dark:border-slate-800">
@@ -236,9 +231,8 @@ export default function LearningToolsPage() {
         </section>
       )}
 
-      {/* F124 Learning Goal Tracker (OKR-Lite) */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F124: Personal Learning Goal Tracker (OKR-Lite)</h2>
+        <h2 className="text-base font-semibold">Personal Learning Goal Tracker</h2>
         <div className="flex gap-2">
           <input value={newGoalTitle} onChange={(e) => setNewGoalTitle(e.target.value)} placeholder="New personal goal (e.g. Finish 5 DSA problems)..." className="flex-1 rounded-lg border px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
           <button
@@ -276,10 +270,9 @@ export default function LearningToolsPage() {
         </div>
       </section>
 
-      {/* F123 Daily Log & Report Builder */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-semibold">F123: Internship &amp; Project Daily Log</h2>
+          <h2 className="text-base font-semibold">Internship &amp; Project Daily Log</h2>
           <button type="button" onClick={exportReportMarkdown} disabled={logs.length === 0} className="rounded-lg border px-3 py-1 text-xs font-semibold disabled:opacity-40">
             Export Report (.md)
           </button>

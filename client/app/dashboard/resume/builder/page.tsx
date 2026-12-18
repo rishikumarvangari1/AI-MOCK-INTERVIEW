@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { Printer } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import { apiRequest } from "@/lib/api";
 
@@ -157,9 +158,10 @@ function ResumeBuilderWorkspace() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="rounded-full bg-gray-900 px-5 py-2 text-xs font-bold text-white hover:bg-gray-800"
+              className="inline-flex items-center gap-1.5 rounded-full bg-gray-900 px-5 py-2 text-xs font-bold text-white hover:bg-gray-800"
             >
-              🖨 Export PDF
+              <Printer size={13} strokeWidth={2} aria-hidden="true" />
+              Export PDF
             </button>
           </div>
         </div>

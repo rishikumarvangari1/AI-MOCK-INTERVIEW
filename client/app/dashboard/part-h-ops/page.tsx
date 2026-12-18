@@ -19,7 +19,7 @@ export default function PartHOpsPage() {
       { method: "POST", body: JSON.stringify({ idempotencyKey: outboxKey, type: "email_digest" }) }
     );
     setOutboxItems(res.items || []);
-    setOutboxMsg(res.duplicate ? "Duplicate key blocked cleanly (idempotent)." : "Event enqueued.");
+    setOutboxMsg(res.duplicate ? "Duplicate key already exists." : "Event enqueued.");
   }
 
   async function processOutbox() {
@@ -49,16 +49,15 @@ export default function PartHOpsPage() {
     <div className="mx-auto max-w-5xl space-y-6 p-4 md:p-6">
       <div>
         <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
-          Reliability, Outbox &amp; SLO Console (Part H)
+          Reliability &amp; SLO Console
         </h1>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
-          Idempotent Outbox Queue (F145), NDCG@10 Search Ranking Eval (F152), Free-Tier SLO Error Budget (F171), and Request-ID Trace Timeline (F172).
+          Outbox queue, search ranking evaluation, SLO error budget, and request trace viewer.
         </p>
       </div>
 
-      {/* F145 Outbox */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F145: Idempotent Outbox Queue</h2>
+        <h2 className="text-base font-semibold">Outbox Queue</h2>
         <div className="flex flex-wrap gap-2">
           <input value={outboxKey} onChange={(e) => setOutboxKey(e.target.value)} className="rounded-lg border px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
           <button type="button" onClick={enqueueOutbox} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white">Enqueue</button>
@@ -76,9 +75,8 @@ export default function PartHOpsPage() {
         )}
       </section>
 
-      {/* F152 NDCG@10 */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F152: Hybrid Search Ranking (NDCG@10)</h2>
+        <h2 className="text-base font-semibold">Search Ranking Evaluation (NDCG@10)</h2>
         <div className="flex gap-2">
           <input value={relInput} onChange={(e) => setRelInput(e.target.value)} className="flex-1 rounded-lg border px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
           <button type="button" onClick={computeNdcg} className="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white">Compute NDCG@10</button>
@@ -86,9 +84,8 @@ export default function PartHOpsPage() {
         {ndcgOut !== null && <p className="text-xs font-semibold">NDCG@10 Score: {ndcgOut}</p>}
       </section>
 
-      {/* F171 & F172 SLO & Trace */}
       <section className="space-y-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-        <h2 className="text-base font-semibold">F171 &amp; F172: SLO Error Budget &amp; Request-ID Trace</h2>
+        <h2 className="text-base font-semibold">SLO Error Budget &amp; Request Trace</h2>
         <button type="button" onClick={loadSloTrace} className="rounded-lg border px-3 py-1.5 text-xs font-semibold">
           Inspect Trace &amp; SLO
         </button>

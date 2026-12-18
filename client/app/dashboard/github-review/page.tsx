@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import { GitFork, Star } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { GitHubLogo } from "@/components/BrandLogo";
 import { apiRequest } from "@/lib/api";
 
 interface GitHubReviewResult {
@@ -46,9 +48,14 @@ export default function GitHubReviewPage() {
   return (
     <ProtectedRoute>
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
-          Public GitHub Project & README Reviewer
-        </h1>
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white dark:bg-slate-800">
+            <GitHubLogo size={20} />
+          </span>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100">
+            Public GitHub Project &amp; README Reviewer
+          </h1>
+        </div>
         <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
           Paste a public <code>https://github.com/owner/repo</code> URL to inspect README quality and generate resume bullet ideas. Private repositories are never accessed.
         </p>
@@ -84,8 +91,18 @@ export default function GitHubReviewPage() {
                 <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">
                   {result.repo.fullName}
                 </h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {result.repo.language} • ★ {result.repo.stars} • Forks {result.repo.forks}
+                <p className="flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                  <span>{result.repo.language}</span>
+                  <span>•</span>
+                  <span className="inline-flex items-center gap-1">
+                    <Star size={12} className="text-amber-500" aria-hidden="true" />
+                    {result.repo.stars}
+                  </span>
+                  <span>•</span>
+                  <span className="inline-flex items-center gap-1">
+                    <GitFork size={12} aria-hidden="true" />
+                    Forks {result.repo.forks}
+                  </span>
                 </p>
               </div>
               <span className="rounded-full bg-indigo-50 px-4 py-1 text-xs font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">

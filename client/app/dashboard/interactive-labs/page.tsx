@@ -244,19 +244,19 @@ export default function InteractiveLabsPage() {
   const [newNodeLabel, setNewNodeLabel] = useState("");
 
   const tabs: Array<{ id: LabTab; label: string }> = [
-    { id: "structured", label: "Hands-On Domain Labs (59)" },
-    { id: "code", label: "Code Runner (F37/F82)" },
-    { id: "algo", label: "Algo Visualiser (F83)" },
-    { id: "bigo", label: "Big-O Trainer (F84)" },
-    { id: "git", label: "Git Simulator (F89)" },
-    { id: "terminal", label: "Terminal (F90)" },
-    { id: "debug", label: "Find the Bug (F92)" },
-    { id: "review", label: "Code Review (F93)" },
-    { id: "notebook", label: "Notebook .ipynb (F95)" },
-    { id: "recording", label: "Local Self-Review (F96)" },
-    { id: "canvas", label: "Design Canvas (F52)" },
-    { id: "projects", label: "Project Ideas & Mini-Projects (F57/F58)" },
-    { id: "explain", label: "Explain Another Way (F59)" },
+    { id: "structured", label: "Hands-On Domain Labs" },
+    { id: "code", label: "Code Runner" },
+    { id: "algo", label: "Algo Visualiser" },
+    { id: "bigo", label: "Big-O Trainer" },
+    { id: "git", label: "Git Simulator" },
+    { id: "terminal", label: "Terminal" },
+    { id: "debug", label: "Find the Bug" },
+    { id: "review", label: "Code Review" },
+    { id: "notebook", label: "Notebook (.ipynb)" },
+    { id: "recording", label: "Local Self-Review" },
+    { id: "canvas", label: "Design Canvas" },
+    { id: "projects", label: "Mini-Projects" },
+    { id: "explain", label: "Explain Another Way" },
   ];
 
   return (
@@ -465,7 +465,7 @@ export default function InteractiveLabsPage() {
 
         {tab === "projects" && (
           <div className="space-y-3 text-xs">
-            <h2 className="text-base font-semibold">Guided Mini-Projects &amp; Project Ideas (F57 / F58)</h2>
+            <h2 className="text-base font-semibold">Guided Mini-Projects &amp; Project Ideas</h2>
             <div className="grid gap-3 md:grid-cols-2">
               <div className="rounded-lg border p-3 dark:border-slate-800">
                 <p className="font-bold">Mini-Project 1: Rate-Limited URL Shortener</p>
@@ -483,7 +483,7 @@ export default function InteractiveLabsPage() {
 
         {tab === "explain" && (
           <div className="space-y-3 text-xs">
-            <h2 className="text-base font-semibold">&ldquo;Explain It Another Way&rdquo; (F59 — Analogies)</h2>
+            <h2 className="text-base font-semibold">&ldquo;Explain It Another Way&rdquo; — Analogies</h2>
             <div className="rounded-lg border p-3 dark:border-slate-800">
               <p className="font-bold">Database Index (Library Analogy)</p>
               <p className="mt-1 text-slate-600 dark:text-slate-300">

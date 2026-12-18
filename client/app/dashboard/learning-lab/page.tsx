@@ -1,7 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { Check, CheckCircle2, Star } from "lucide-react";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import { DomainLogo } from "@/components/DomainLogo";
 import { apiRequest } from "@/lib/api";
 
 interface LanguageSummary {
@@ -532,8 +534,9 @@ export default function LearningLabPage() {
                           : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
                       }`}
                     >
-                      <span className="truncate">
-                        {d.icon} {d.title}
+                      <span className="flex min-w-0 items-center gap-2">
+                        <DomainLogo domainId={d.domainId} size="xs" />
+                        <span className="truncate">{d.title}</span>
                       </span>
                       <span className="ml-2 shrink-0 opacity-80">
                         {d.completedCount}/{d.totalModules}
@@ -553,8 +556,9 @@ export default function LearningLabPage() {
                       <p className="text-[11px] font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                         {domainDetail.category} • {domainDetail.completedCount}/{domainDetail.totalModules} Levels Complete
                       </p>
-                      <h2 className="mt-0.5 text-xl font-bold text-slate-900 dark:text-slate-100">
-                        {domainDetail.icon} {domainDetail.title} — {currentDomainModule.title}
+                      <h2 className="mt-1 flex items-center gap-2.5 text-xl font-bold text-slate-900 dark:text-slate-100">
+                        <DomainLogo domainId={domainDetail.domainId} size="sm" />
+                        <span>{domainDetail.title} — {currentDomainModule.title}</span>
                       </h2>
                       <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Focus: {domainDetail.focus}
@@ -573,7 +577,7 @@ export default function LearningLabPage() {
                             setDomainLevel(lvl.id);
                             setDomainQuizChoice(null);
                           }}
-                          className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
                             domainLevel === lvl.id
                               ? "bg-indigo-600 text-white"
                               : mod?.completed
@@ -581,7 +585,8 @@ export default function LearningLabPage() {
                                 : "border border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300"
                           }`}
                         >
-                          {lvl.label} {mod?.completed ? "✓" : ""}
+                          {lvl.label}
+                          {mod?.completed && <Check size={12} strokeWidth={2.5} aria-hidden="true" />}
                         </button>
                       );
                     })}
@@ -673,22 +678,37 @@ export default function LearningLabPage() {
                       ))}
                     </div>
                     <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs text-slate-500 dark:text-slate-400">
-                        {currentDomainModule.mastered
-                          ? `★ Mastered (Best: ${currentDomainModule.bestScore || 100}%)`
-                          : currentDomainModule.completed
-                            ? `✅ Module verified & completed (Best: ${currentDomainModule.bestScore || 70}%)`
-                            : domainQuizPassed
-                              ? "Quiz passed — ready to mark complete"
-                              : "Select the correct answer above to unlock completion"}
+                      <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                        {currentDomainModule.mastered ? (
+                          <>
+                            <Star size={13} className="fill-amber-500 text-amber-500" aria-hidden="true" />
+                            {`Mastered (Best: ${currentDomainModule.bestScore || 100}%)`}
+                          </>
+                        ) : currentDomainModule.completed ? (
+                          <>
+                            <CheckCircle2 size={13} className="text-emerald-600" aria-hidden="true" />
+                            {`Module verified & completed (Best: ${currentDomainModule.bestScore || 70}%)`}
+                          </>
+                        ) : domainQuizPassed ? (
+                          "Quiz passed — ready to mark complete"
+                        ) : (
+                          "Select the correct answer above to unlock completion"
+                        )}
                       </span>
                       <button
                         type="button"
                         disabled={!domainQuizPassed}
                         onClick={() => void markDomainModuleComplete()}
-                        className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                       >
-                        {currentDomainModule.completed ? "Completed ✓" : "Verify & Mark Complete"}
+                        {currentDomainModule.completed ? (
+                          <>
+                            Completed
+                            <Check size={13} strokeWidth={2.5} aria-hidden="true" />
+                          </>
+                        ) : (
+                          "Verify & Mark Complete"
+                        )}
                       </button>
                     </div>
                   </div>
@@ -979,7 +999,7 @@ export default function LearningLabPage() {
                               key={lvl.id}
                               type="button"
                               onClick={() => handleSelectLevel(lvl.id)}
-                              className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
+                              className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
                                 activeLevel === lvl.id
                                   ? "bg-indigo-600 text-white"
                                   : lessonForLevel?.completed
@@ -987,7 +1007,8 @@ export default function LearningLabPage() {
                                     : "border border-slate-200 text-slate-600 dark:border-slate-700 dark:text-slate-300"
                               }`}
                             >
-                              {lvl.label} {lessonForLevel?.completed ? "✓" : ""}
+                              {lvl.label}
+                              {lessonForLevel?.completed && <Check size={12} strokeWidth={2.5} aria-hidden="true" />}
                             </button>
                           );
                         })}
@@ -1251,24 +1272,39 @@ export default function LearningLabPage() {
                         ))}
                       </div>
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs text-slate-500 dark:text-slate-400">
-                          {currentLesson.mastered
-                            ? `★ Mastered (Best: ${currentLesson.bestScore || 100}%)`
-                            : currentLesson.completed
-                              ? `✅ Completed (Best: ${currentLesson.bestScore || 70}%)`
-                              : currentLesson.status === "attempted"
-                                ? `Attempted (${currentLesson.attempts || 1}x, Best: ${currentLesson.bestScore || 0}%)`
-                                : quizPassed
-                                  ? "Quiz passed — ready to mark complete"
-                                  : "Pass the Quick Quiz above to unlock completion"}
+                        <span className="inline-flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                          {currentLesson.mastered ? (
+                            <>
+                              <Star size={13} className="fill-amber-500 text-amber-500" aria-hidden="true" />
+                              {`Mastered (Best: ${currentLesson.bestScore || 100}%)`}
+                            </>
+                          ) : currentLesson.completed ? (
+                            <>
+                              <CheckCircle2 size={13} className="text-emerald-600" aria-hidden="true" />
+                              {`Completed (Best: ${currentLesson.bestScore || 70}%)`}
+                            </>
+                          ) : currentLesson.status === "attempted" ? (
+                            `Attempted (${currentLesson.attempts || 1}x, Best: ${currentLesson.bestScore || 0}%)`
+                          ) : quizPassed ? (
+                            "Quiz passed — ready to mark complete"
+                          ) : (
+                            "Pass the Quick Quiz above to unlock completion"
+                          )}
                         </span>
                         <button
                           type="button"
                           disabled={!quizPassed}
                           onClick={() => void markComplete()}
-                          className="rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
                         >
-                          {currentLesson.completed ? "Completed ✓" : "Verify & Mark Complete"}
+                          {currentLesson.completed ? (
+                            <>
+                              Completed
+                              <Check size={13} strokeWidth={2.5} aria-hidden="true" />
+                            </>
+                          ) : (
+                            "Verify & Mark Complete"
+                          )}
                         </button>
                       </div>
 
